@@ -16,6 +16,7 @@
             "Deleting several messages needs a second click": "Löschen mehrerer Meldungen braucht einen zweiten Klick",
             "Design": "Design",
             "Display": "Darstellung",
+            "Display duration": "Anzeigedauer",
             "Display duration before automatic deletion": "Anzeigedauer bis zum automatischen Löschen",
             "Example: MZ_AddEx(12345, 'Washing machine [ON]', 0, 3600, true, 0); // text, category, expiry (s or timestamp), confirmable, sender ID": "Beispiel: MZ_AddEx(12345, 'Waschmaschine [EIN]', 0, 3600, true, 0); // Text, Kategorie, Ablauf (s oder Zeitstempel), bestätigbar, Absender-ID",
             "Font size": "Schriftgröße",

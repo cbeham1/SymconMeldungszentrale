@@ -275,6 +275,7 @@ trait MessageCenterCommon
                 'clear'    => $this->Translate('Clear'),
                 'none'     => $this->Translate('No messages'),
                 'duration' => $this->Translate('Display duration before automatic deletion'),
+                'durshort' => $this->Translate('Display duration'),
                 'settings' => $this->Translate('Settings'),
                 'filter'   => $this->Translate('Show only this category'),
                 'delcat'   => $this->Translate('Delete all messages of this category')
