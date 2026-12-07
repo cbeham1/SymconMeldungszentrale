@@ -75,7 +75,7 @@ class MessageList extends IPSModuleStrict
     }
 
     /**
-     * Adds a message. $Expires: 0 = no expiry, Unix timestamp, or seconds from now (values below 10 years).
+     * Adds a message. $Expires: 0 = no expiry, Unix timestamp, or seconds from now (values below 10 years); a time already past = no expiry.
      * $Removable: false = no OK button, only scripts or expiry remove the message.
      * $SenderID: object ID shown in the sender column (0 = none / taken from the text).
      */
@@ -84,6 +84,9 @@ class MessageList extends IPSModuleStrict
         $now = time();
         if ($Expires > 0 && $Expires < 315360000) {
             $Expires += $now;
+        }
+        if ($Expires > 0 && $Expires <= $now) {
+            $Expires = 0; // already over when added (e.g. time() - 10): no expiry instead of deleting at once
         }
         if (!$this->Lock()) {
             return 0;
@@ -209,12 +212,17 @@ class MessageList extends IPSModuleStrict
                 if (is_string($removable)) {
                     $removable = !in_array(strtolower($removable), ['false', '0', ''], true);
                 }
+                $timestamp = (int) ($row['timestamp'] ?? ($row['ts'] ?? time()));
+                $expires = max(0, (int) ($row['expires'] ?? ($row['exp'] ?? 0)));
+                if ($expires > 0 && $expires <= $timestamp) {
+                    $expires = 0; // expiry before creation: never expired
+                }
                 $messages[] = [
                     'n'    => $nr,
                     'ts'   => (int) ($row['timestamp'] ?? ($row['ts'] ?? time())),
                     'text' => (string) $row['text'],
                     'cat'  => (int) ($row['category'] ?? ($row['type'] ?? ($row['cat'] ?? 0))),
-                    'exp'  => max(0, (int) ($row['expires'] ?? ($row['exp'] ?? 0))),
+                    'exp'  => $expires,
                     'rm'   => (bool) $removable,
                     'sid'  => (int) ($row['sender'] ?? ($row['sid'] ?? 0))
                 ];
