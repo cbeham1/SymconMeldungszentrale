@@ -202,6 +202,13 @@ class MessageOverview extends IPSModuleStrict
                         return in_array($c['c'], $filter, true);
                     }));
                 }
+                if ($this->ReadPropertyInteger('View') === 1) {
+                    // view "delete per list" only needs list, category and confirmable flag: less data to the visualization
+                    $data['msgs'] = array_map(static function (array $m): array
+                    {
+                        return ['l' => $m['l'], 'n' => $m['n'], 'ts' => $m['ts'], 'c' => $m['c'], 'rm' => $m['rm'], 'col' => $m['col'], 'lines' => [], 'ti' => '', 'd' => '', 't' => '', 's' => 0, 'exp' => 0];
+                    }, $data['msgs']);
+                }
                 $data['total'] = count($data['msgs']);
                 $limit = $this->ReadPropertyInteger('MaxPerList');
                 if ($limit > 0 && $this->ReadPropertyInteger('View') === 0 && count($data['msgs']) > $limit) {
