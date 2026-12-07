@@ -37,6 +37,9 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mz-grp .mz-btn{font-size:.85em;padding:.1em .6em}
 .mz-row{display:flex;align-items:flex-start;gap:.6em;padding:.4em .3em .4em 1em;border-bottom:1px solid var(--line);box-shadow:inset 3px 0 0 var(--c);font-variant-numeric:tabular-nums}
 .mz-row.mz-gone{display:none}
+/* alternating row background */
+.mz-row{background:color-mix(in srgb,var(--fg) 2.5%,transparent)}
+.mz-row.mz-alt{background:color-mix(in srgb,var(--fg) 7%,transparent)}
 .mz-meta{display:flex;gap:.5em;flex:none;white-space:nowrap;color:var(--sub)}
 .mz-d{width:5.6em}.mz-t{width:4.4em}.mz-s{width:2.9em;font-weight:700;color:var(--fg)}
 .mz-x1{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -52,11 +55,11 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mz-none{color:var(--sub);padding:1em .2em}
 /* compact design (like classic message boards): no toolbar, narrow rows, small OK buttons */
 .mzc .mz-in{padding:40px 16px 10px;gap:0;line-height:1.25}
-.mzc .mz-row{padding:.25em .2em .25em .15em;gap:.7em;box-shadow:none;align-items:center}
+.mzc .mz-row{padding:.12em .3em .12em .4em;gap:.7em;box-shadow:none;align-items:center;border-bottom:none;border-radius:3px}
 .mzc .mz-meta{color:var(--fg)}
 .mzc .mz-s{width:3.2em}
 .mzc .mz-p{font-size:.9em;line-height:1.3}
-.mzc .mz-ok{font-size:.82em;padding:.15em .6em}
+.mzc .mz-ok{font-size:.82em;padding:.1em .6em}
 .mzc .mz-body{padding-right:8px}
 /* view "delete per list" */
 .mz-ctl{font-size:1.2em}
@@ -135,8 +138,8 @@ function applyTheme() {
   root.classList.toggle('mzl', bg < 0 ? matchMedia('(prefers-color-scheme: light)').matches : bg >= (fg < 0 ? 128 : fg));
 }
 
-function row(m) {
-  const r = el('div', 'mz-row');
+function row(m, i) {
+  const r = el('div', 'mz-row' + (i % 2 ? ' mz-alt' : ''));
   r.style.setProperty('--c', m.col);
   const meta = el('div', 'mz-meta');
   if (D.date) meta.append(el('span', 'mz-d', m.d));
@@ -267,10 +270,10 @@ function render() {
         g.append(clr);
       }
       body.append(g);
-      own.forEach((m) => body.append(row(m)));
+      own.forEach((m, i) => body.append(row(m, i)));
     });
   } else {
-    visible.forEach((m) => body.append(row(m)));
+    visible.forEach((m, i) => body.append(row(m, i)));
   }
   if (!visible.length) body.append(el('div', 'mz-none', D.L.none));
   root.append(body);
