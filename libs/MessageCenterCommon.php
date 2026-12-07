@@ -227,7 +227,7 @@ trait MessageCenterCommon
                 'id'       => (int) $list['id'],
                 'name'     => (string) $list['name'],
                 'duration' => (int) $list['duration'],
-                'count'    => count($list['msgs'])
+                'count'    => (int) ($list['total'] ?? count($list['msgs']))
             ];
             foreach ($list['cats'] as $cat) {
                 if (!isset($categories[$cat['c']])) {

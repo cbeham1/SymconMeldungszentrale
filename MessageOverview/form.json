@@ -49,6 +49,13 @@
             "caption": "Display",
             "items": [
                 {
+                    "type": "NumberSpinner",
+                    "name": "MaxPerList",
+                    "caption": "At most this many messages per list (newest, 0 = all)",
+                    "minimum": 0,
+                    "maximum": 100
+                },
+                {
                     "type": "CheckBox",
                     "name": "GroupByList",
                     "caption": "Group by list"

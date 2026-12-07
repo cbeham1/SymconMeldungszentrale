@@ -3,6 +3,7 @@
         "de": {
             "Allow confirming and deleting (OK, per category, per list, all)": "Bestätigen und Löschen erlauben (OK, je Kategorie, je Liste, alle)",
             "At least one selected instance is not a message list": "Mindestens eine ausgewählte Instanz ist keine Meldungsliste",
+            "At most this many messages per list (newest, 0 = all)": "Höchstens so viele Meldungen je Liste (neueste, 0 = alle)",
             "Automatic (follows the visualization)": "Automatisch (folgt der Visualisierung)",
             "Clear": "Leeren",
             "Create HTML box variable for the legacy WebFront (OK buttons via WebHook)": "HTML-Box-Variable für das alte WebFront anlegen (OK-Knöpfe über WebHook)",

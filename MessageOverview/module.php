@@ -21,6 +21,7 @@ class MessageOverview extends IPSModuleStrict
         $this->RegisterPropertyString('Lists', '[]');
         $this->RegisterPropertyString('CategoryFilter', '');
         $this->RegisterPropertyInteger('View', 0);
+        $this->RegisterPropertyInteger('MaxPerList', 0);
         $this->RegisterPropertyBoolean('GroupByList', true);
         $this->RegisterPropertyBoolean('ShowListName', true);
         $this->RegisterPropertyBoolean('NewestFirst', true);
@@ -194,6 +195,16 @@ class MessageOverview extends IPSModuleStrict
                     {
                         return in_array($c['c'], $filter, true);
                     }));
+                }
+                $data['total'] = count($data['msgs']);
+                $limit = $this->ReadPropertyInteger('MaxPerList');
+                if ($limit > 0 && $this->ReadPropertyInteger('View') === 0 && count($data['msgs']) > $limit) {
+                    // keep the newest messages of this list
+                    usort($data['msgs'], static function (array $a, array $b): int
+                    {
+                        return [$b['ts'], $b['n']] <=> [$a['ts'], $a['n']];
+                    });
+                    $data['msgs'] = array_slice($data['msgs'], 0, $limit);
                 }
                 $lists[] = $data;
             }
