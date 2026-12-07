@@ -176,6 +176,42 @@
     ],
     "actions": [
         {
+            "type": "ExpansionPanel",
+            "caption": "Switching from a script based message board",
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "1. Select the previous message script. 2. Take over its messages (numbers are kept). 3. Optionally rewrite the script as forwarding: existing calls IPS_RunScriptWaitEx(<script>, ['action' => 'add', …]) then end up in this list without changing other scripts. The previous content is kept and can be restored."
+                },
+                {
+                    "type": "SelectScript",
+                    "name": "LegacyScript",
+                    "caption": "Previous message script"
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "Button",
+                            "caption": "Take over messages",
+                            "onClick": "MZ_MigrateImport($id, $LegacyScript);"
+                        },
+                        {
+                            "type": "Button",
+                            "caption": "Rewrite script as forwarding",
+                            "confirm": "Replace the content of the selected script by a forwarding to this message list? The previous content is kept in the instance.",
+                            "onClick": "MZ_MigrateForward($id, $LegacyScript);"
+                        },
+                        {
+                            "type": "Button",
+                            "caption": "Restore previous content",
+                            "onClick": "MZ_MigrateRevert($id, $LegacyScript);"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "type": "Label",
             "caption": "Example: MZ_AddEx(12345, 'Washing machine [ON]', 0, 3600, true, 0); // text, category, expiry (s or timestamp), confirmable, sender ID"
         },

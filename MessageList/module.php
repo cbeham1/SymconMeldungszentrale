@@ -38,6 +38,7 @@ class MessageList extends IPSModuleStrict
         $this->RegisterAttributeInteger('Counter', 0);
         $this->RegisterAttributeInteger('Duration', 0);
         $this->RegisterAttributeString('HookSecret', '');
+        $this->RegisterAttributeString('LegacyBackup', '{}');
 
         $this->RegisterTimer('Cleanup', 0, 'MZ_Cleanup($_IPS[\'TARGET\']);');
 
@@ -232,6 +233,62 @@ class MessageList extends IPSModuleStrict
         }, true);
     }
 
+    // ---------------------------------------------------------------- migration from a script based message board
+
+    /**
+     * Takes over the messages of a script based message board: the script's child string variable that holds
+     * the messages as JSON ({"<number>": {"text", "timestamp", "expires", "removable", "type"}, …}) and its
+     * integer child with the last number. Numbers are kept. Returns the number of imported messages.
+     */
+    public function MigrateImport(int $ScriptID): int
+    {
+        [$data, $counter] = $this->LegacyData($ScriptID);
+        if (count($data) === 0) {
+            echo $this->Translate('No messages found below the selected script.');
+            return 0;
+        }
+        $count = $this->ImportMessages((string) json_encode(['counter' => $counter, 'messages' => $data]));
+        echo sprintf($this->Translate('%d messages taken over.'), $count);
+        return $count;
+    }
+
+    /**
+     * Replaces the content of the selected script by a short forwarding to this message list, so that existing
+     * calls IPS_RunScriptWaitEx(<script>, ['action' => 'add'|'remove'|'removeAll'|'removeType', …]) keep working.
+     * The previous content is kept in the instance and can be restored with MigrateRevert.
+     */
+    public function MigrateForward(int $ScriptID): bool
+    {
+        if (!IPS_ScriptExists($ScriptID)) {
+            echo $this->Translate('Please select a script.');
+            return false;
+        }
+        $backups = json_decode($this->ReadAttributeString('LegacyBackup'), true) ?: [];
+        $old = IPS_GetScriptContent($ScriptID);
+        if (strpos($old, 'MESSAGE CENTER FORWARDING') === false) {
+            $backups[(string) $ScriptID] = $old;
+            $this->WriteAttributeString('LegacyBackup', (string) json_encode($backups));
+        }
+        IPS_SetScriptContent($ScriptID, $this->ForwardingScript());
+        echo sprintf($this->Translate('Script #%d now forwards to this message list.'), $ScriptID);
+        return true;
+    }
+
+    /** Restores the content the script had before MigrateForward. */
+    public function MigrateRevert(int $ScriptID): bool
+    {
+        $backups = json_decode($this->ReadAttributeString('LegacyBackup'), true) ?: [];
+        if (!isset($backups[(string) $ScriptID]) || !IPS_ScriptExists($ScriptID)) {
+            echo $this->Translate('No saved content for this script.');
+            return false;
+        }
+        IPS_SetScriptContent($ScriptID, $backups[(string) $ScriptID]);
+        unset($backups[(string) $ScriptID]);
+        $this->WriteAttributeString('LegacyBackup', (string) json_encode($backups));
+        echo sprintf($this->Translate('Previous content of script #%d restored.'), $ScriptID);
+        return true;
+    }
+
     // ---------------------------------------------------------------- internal
 
     protected function HandleAction(string $action, array $p): void
@@ -263,6 +320,61 @@ class MessageList extends IPSModuleStrict
             default:
                 throw new Exception($this->Translate('Invalid action'));
         }
+    }
+
+    /** @return array{0: array, 1: int} messages and last number of a script based message board */
+    private function LegacyData(int $scriptID): array
+    {
+        if (!IPS_ScriptExists($scriptID)) {
+            return [[], 0];
+        }
+        $data = [];
+        $counter = 0;
+        foreach (IPS_GetChildrenIDs($scriptID) as $child) {
+            if (!IPS_VariableExists($child)) {
+                continue;
+            }
+            $type = IPS_GetVariable($child)['VariableType'];
+            if ($type === VARIABLETYPE_STRING) {
+                $decoded = json_decode((string) GetValue($child), true);
+                if (is_array($decoded) && count($decoded) > count($data) && is_array(reset($decoded)) && isset(reset($decoded)['text'])) {
+                    $data = $decoded;
+                }
+            } elseif ($type === VARIABLETYPE_INTEGER && count(IPS_GetChildrenIDs($child)) === 0) {
+                $counter = max($counter, (int) GetValue($child));
+            }
+        }
+        return [$data, $counter];
+    }
+
+    private function ForwardingScript(): string
+    {
+        $id = $this->InstanceID;
+        return <<<PHP
+            <?php
+            // MESSAGE CENTER FORWARDING – created by message list #{$id} (Meldungszentrale Visu).
+            // Existing calls IPS_RunScriptWaitEx(<this script>, ['action' => …]) are forwarded to the message list.
+            // Better for new scripts: MZ_AddMessage({$id}, 'Title', 'Description', 0, 3600, true, \$_IPS['SELF']);
+            declare(strict_types=1);
+
+            if ((\$_IPS['SENDER'] ?? '') !== 'RunScript' || !IPS_InstanceExists({$id})) {
+                return;
+            }
+            switch (\$_IPS['action'] ?? '') {
+                case 'add':
+                    echo MZ_AddEx({$id}, (string) (\$_IPS['text'] ?? ''), (int) (\$_IPS['type'] ?? 0), (int) (\$_IPS['expires'] ?? 0), filter_var(\$_IPS['removable'] ?? false, FILTER_VALIDATE_BOOLEAN), 0);
+                    break;
+                case 'remove':
+                    echo MZ_Remove({$id}, (int) (\$_IPS['number'] ?? -1)) ? 1 : 0;
+                    break;
+                case 'removeAll':
+                    echo MZ_RemoveAll({$id});
+                    break;
+                case 'removeType':
+                    echo MZ_RemoveCategory({$id}, (int) (\$_IPS['type'] ?? -1));
+                    break;
+            }
+            PHP;
     }
 
     private function Store(string $title, string $text, int $category, int $expires, bool $removable, int $senderID): int

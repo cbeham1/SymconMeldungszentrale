@@ -65,6 +65,16 @@ Jede Meldung erscheint als `<Datum> <Uhrzeit> <Absender-ID> <Titel> <Beschreibun
 MZ_AddMessage(12345, 'Waschmaschine', 'Programm fertig [AUS]', 0, 3600, true, $_IPS['SELF']);
 ```
 
+## Umstieg von einer skriptbasierten Meldungsanzeige
+
+Im Konfigurationsformular der Meldungsliste („Umstieg von einer skriptbasierten Meldungsanzeige“):
+
+1. Bisheriges Meldungsskript wählen.
+2. **Meldungen übernehmen** – übernimmt die unter dem Skript gespeicherten Meldungen (JSON mit `text`, `timestamp`, `expires`, `removable`, `type`) samt Nummern; Skripte, die sich eine Nummer gemerkt haben, können ihre Meldung weiter löschen.
+3. **Skript als Weiterleitung umschreiben** (optional, nach Bestätigung) – das Skript wird durch eine kurze Weiterleitung an die Liste ersetzt. Alle bestehenden Aufrufe `IPS_RunScriptWaitEx(<Skript>, ['action' => 'add' | 'remove' | 'removeAll' | 'removeType', …])` funktionieren weiter, ohne dass andere Skripte geändert werden. **Bisherigen Inhalt wiederherstellen** macht das rückgängig.
+
+Später können die Aufrufe nach und nach auf `MZ_AddMessage`/`MZ_AddEx` umgestellt und das Weiterleitungsskript gelöscht werden.
+
 ## Lizenz
 
 MIT

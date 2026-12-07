@@ -65,6 +65,16 @@ Every message is shown as `<date> <time> <sender ID> <title> <description>`. Dat
 MZ_AddMessage(12345, 'Washing machine', 'Programme finished [OFF]', 0, 3600, true, $_IPS['SELF']);
 ```
 
+## Switching from a script based message board
+
+In the configuration form of a message list ("Switching from a script based message board"):
+
+1. Select the previous message script.
+2. **Take over messages** – imports the messages stored below that script (JSON with `text`, `timestamp`, `expires`, `removable`, `type`) including their numbers, so scripts that stored a number can still remove their message.
+3. **Rewrite script as forwarding** (optional, after confirmation) – the script is replaced by a short forwarding to the list. All existing calls `IPS_RunScriptWaitEx(<script>, ['action' => 'add' | 'remove' | 'removeAll' | 'removeType', …])` keep working without changing any other script. **Restore previous content** undoes it.
+
+Later the calls can be changed step by step to `MZ_AddMessage`/`MZ_AddEx`; then the forwarding script can be deleted.
+
 ## License
 
 MIT
