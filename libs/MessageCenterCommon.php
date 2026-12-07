@@ -255,6 +255,7 @@ trait MessageCenterCommon
         return [
             'ov'     => $overview,
             'mode'   => $overview ? $this->ReadPropertyInteger('View') : 0,
+            'compact'=> !$overview && $this->ReadPropertyBoolean('Compact'),
             'group'  => $overview && $this->ReadPropertyBoolean('GroupByList'),
             'lname'  => $overview && $this->ReadPropertyBoolean('ShowListName'),
             'theme'  => $this->ReadPropertyInteger('Theme'),

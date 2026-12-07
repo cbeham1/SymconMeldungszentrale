@@ -31,6 +31,7 @@ class MessageList extends IPSModuleStrict
         $this->RegisterPropertyBoolean('ConfirmDelete', true);
         $this->RegisterPropertyInteger('FontSize', 13);
         $this->RegisterPropertyInteger('Theme', 0);
+        $this->RegisterPropertyBoolean('Compact', false);
         $this->RegisterPropertyBoolean('LegacyWebFront', false);
 
         $this->RegisterAttributeString('Messages', '[]');
