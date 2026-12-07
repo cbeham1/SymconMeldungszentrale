@@ -10,7 +10,7 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 *{box-sizing:border-box}
 /* own class names with prefix mz- (short names are used by the visualization) */
 .mzv{height:100%;container-type:inline-size;color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-.mz-in{height:100%;display:flex;flex-direction:column;gap:.5em;padding:44px 12px 10px;line-height:1.3}
+.mz-in{height:100%;display:flex;flex-direction:column;gap:.6em;padding:44px 18px 16px;line-height:1.3}
 .mz-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;flex:none}
 .mz-chip{display:inline-flex;align-items:stretch;border-radius:1em;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);overflow:hidden;font-size:.88em}
 .mz-chip.mz-sel{background:color-mix(in srgb,var(--c) 38%,transparent);border-color:var(--c)}
@@ -29,13 +29,13 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mz-set b{font-weight:600}
 .mz-srow{display:flex;flex-wrap:wrap;align-items:center;gap:.35em}
 .mz-srow span{min-width:9em;color:var(--sub)}
-.mz-body{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.mz-body{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding-right:12px;scrollbar-gutter:stable}
 .mz-body::-webkit-scrollbar{width:6px}.mz-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.mz-grp{display:flex;align-items:center;gap:.5em;margin:.7em 0 .2em;font-weight:600;color:var(--sub);font-size:.9em}
+.mz-grp{display:flex;align-items:center;gap:.5em;margin:.9em 0 .3em;padding-left:.2em;font-weight:600;color:var(--sub);font-size:.9em}
 .mz-grp:first-child{margin-top:0}
 .mz-grp i{font-style:normal;font-weight:400}
 .mz-grp .mz-btn{font-size:.85em;padding:.1em .6em}
-.mz-row{display:flex;align-items:flex-start;gap:.5em;padding:.35em .2em .35em .55em;border-bottom:1px solid var(--line);box-shadow:inset 3px 0 0 var(--c);font-variant-numeric:tabular-nums}
+.mz-row{display:flex;align-items:flex-start;gap:.6em;padding:.4em .3em .4em 1em;border-bottom:1px solid var(--line);box-shadow:inset 3px 0 0 var(--c);font-variant-numeric:tabular-nums}
 .mz-row.mz-gone{display:none}
 .mz-meta{display:flex;gap:.5em;flex:none;white-space:nowrap;color:var(--sub)}
 .mz-d{width:5.6em}.mz-t{width:4.4em}.mz-s{width:2.9em;font-weight:700;color:var(--fg)}
