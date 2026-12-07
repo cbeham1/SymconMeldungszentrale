@@ -76,7 +76,7 @@ trait MessageCenterCommon
         $s = html_entity_decode(strip_tags($s), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $s = str_replace(["\r\n", "\r"], "\n", $s);
 
-        $result = ['date' => '', 'time' => '', 'sender' => 0, 'lines' => []];
+        $result = ['date' => '', 'time' => '', 'sender' => 0, 'title' => '', 'lines' => []];
         $isBold = false;
         if ($parseLeading) {
             $sep = '[\s\x01\x02]';
@@ -172,7 +172,60 @@ trait MessageCenterCommon
                 $result['lines'][] = $clean;
             }
         }
+        $this->SplitTitle($result);
         return $result;
+    }
+
+    /**
+     * Uniform structure <date> <time> <sender> <title> <description>: the title is the bold beginning of the
+     * first line or, without bold text, a short text in front of the first status field.
+     */
+    protected function SplitTitle(array &$result): void
+    {
+        if (count($result['lines']) === 0) {
+            return;
+        }
+        $first = $result['lines'][0];
+        $title = '';
+        $take = 0;
+        if ($first[0]['k'] === 'b') {
+            $title = trim($first[0]['v']);
+            $take = 1;
+        } else {
+            $text = '';
+            foreach ($first as $i => $seg) {
+                if ($seg['k'] === 'p') {
+                    if ($i > 0 && strlen(trim($text)) <= 40) {
+                        $title = trim($text);
+                        $take = $i;
+                    }
+                    break;
+                }
+                $text .= $seg['v'];
+            }
+        }
+        if (preg_match('~^\((\d{5})\)\s*(.*)$~s', $title, $m)) {
+            if ($result['sender'] === 0) {
+                $result['sender'] = (int) $m[1];
+            }
+            $title = trim($m[2]);
+        }
+        if ($title === '' || strlen($title) > 80) {
+            return;
+        }
+        $result['title'] = $title;
+        $rest = array_slice($first, $take);
+        if (count($rest) > 0 && $rest[0]['k'] !== 'p') {
+            $rest[0]['v'] = ltrim($rest[0]['v']);
+            if ($rest[0]['v'] === '') {
+                array_shift($rest);
+            }
+        }
+        if (count($rest) > 0) {
+            $result['lines'][0] = $rest;
+        } else {
+            array_shift($result['lines']);
+        }
     }
 
     protected function EndsBold(string $text): bool
@@ -398,6 +451,9 @@ trait MessageCenterCommon
             }
             if ($view['lname']) {
                 $body .= ' <span class="m">· ' . $esc($m['ln']) . '</span>';
+            }
+            if ($m['ti'] !== '') {
+                $body = '<b>' . $esc($m['ti']) . '</b> ' . $body;
             }
             $html .= '<tr style="box-shadow:inset 3px 0 0 ' . $m['col'] . '">'
                 . '<td class="m">' . ($view['date'] ? $esc($m['d']) . ' ' : '') . $esc($m['t']) . '</td>'

@@ -40,6 +40,7 @@ dazu beliebig viele **Meldungsübersichten**, die mehrere Listen in einer Kachel
 |---|---|
 | `int MZ_Add(int $ID, string $Text, int $Category)` | Meldung ohne Ablauf, mit OK. Liefert die Meldungsnummer. |
 | `int MZ_AddEx(int $ID, string $Text, int $Category, int $Expires, bool $Removable, int $SenderID)` | `$Expires`: 0 = kein Ablauf, Sekunden ab jetzt (< 10 Jahre) oder Unix-Zeitstempel. `$Removable = false`: kein OK-Knopf. `$SenderID`: in der Absenderspalte (0 = keine/aus dem Text). |
+| `int MZ_AddMessage(int $ID, string $Title, string $Description, int $Category, int $Expires, bool $Removable, int $SenderID)` | Meldung im einheitlichen Aufbau (siehe unten). |
 | `bool MZ_Remove(int $ID, int $Number)` | Eine Meldung löschen. |
 | `int MZ_RemoveCategory(int $ID, int $Category)` | Alle Meldungen einer Kategorie löschen. |
 | `int MZ_RemoveAll(int $ID)` | Alle Meldungen löschen. |
@@ -55,6 +56,14 @@ $nr = MZ_AddEx(12345, '<b>Waschmaschine</b> fertig [AUS]', 0, 3600, true, $_IPS[
 ```
 
 Aktionen in der Kachel löschen nur bestätigbare Meldungen; `MZ_Remove…` aus Skripten löscht auch Meldungen ohne OK-Knopf.
+
+## Einheitlicher Meldungsaufbau
+
+Jede Meldung erscheint als `<Datum> <Uhrzeit> <Absender-ID> <Titel> <Beschreibung>`. Datum und Uhrzeit sind der Zeitpunkt des Eintrags, die Absender-ID ist `$SenderID` (z. B. `$_IPS['SELF']`). Mit `MZ_AddMessage` werden Titel und Beschreibung getrennt übergeben. Texte aus `MZ_Add`/`MZ_AddEx` werden automatisch zerlegt: ein `TT.MM.JJJJ hh:mm:ss (12345)` am Anfang wird zu Datum, Uhrzeit und Absender, der fette Anfang (oder ein kurzer Text vor dem ersten `[STATUS]`) wird zum Titel.
+
+```php
+MZ_AddMessage(12345, 'Waschmaschine', 'Programm fertig [AUS]', 0, 3600, true, $_IPS['SELF']);
+```
 
 ## Lizenz
 

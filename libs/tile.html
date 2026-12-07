@@ -45,6 +45,8 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mz-meta{display:flex;gap:.5em;flex:none;white-space:nowrap;color:var(--sub)}
 .mz-d{width:5.6em}.mz-t{width:4.4em}.mz-s{width:2.9em;font-weight:700;color:var(--fg)}
 .mz-x1{flex:1;min-width:0;overflow-wrap:anywhere}
+/* uniform structure: title column */
+.mz-ti{flex:0 0 13em;min-width:0;font-weight:700;overflow-wrap:anywhere}
 .mz-l2{color:var(--sub);font-size:.92em;margin-top:.15em}
 .mz-tag{color:var(--sub);font-size:.85em;margin-left:.4em;white-space:nowrap}
 .mz-p{--k:var(--c);display:inline-block;font-weight:700;font-size:.92em;line-height:1.35;letter-spacing:.02em;white-space:nowrap;padding:0 .5em;margin:0 .15em;border-radius:5px;border:1px solid color-mix(in srgb,var(--k) 40%,transparent);background:color-mix(in srgb,var(--k) 30%,transparent);color:color-mix(in srgb,var(--k) 12%,var(--fg))}
@@ -82,6 +84,7 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
   .mz-row{flex-wrap:wrap;row-gap:.1em}
   .mz-meta{width:100%;order:0;font-size:.85em}
   .mz-d,.mz-t,.mz-s{width:auto}
+  .mz-ti{order:1;flex:0 0 100%}
   .mz-x1{order:1;flex-basis:0}
   .mz-ok{order:2}
 }
@@ -156,6 +159,7 @@ function row(m, i) {
   meta.append(el('span', 'mz-t', m.t));
   if (D.sender) meta.append(el('span', 'mz-s', m.s > 0 ? m.s : ''));
   r.append(meta);
+  r.append(el('span', 'mz-ti', m.ti || ''));
   const body = el('div', 'mz-x1');
   if (m.lines.length === 0) m.lines = [[]];
   m.lines.forEach((line, i) => {

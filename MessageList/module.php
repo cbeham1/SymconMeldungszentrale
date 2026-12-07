@@ -81,39 +81,16 @@ class MessageList extends IPSModuleStrict
      */
     public function AddEx(string $Text, int $Category, int $Expires, bool $Removable, int $SenderID): int
     {
-        $now = time();
-        if ($Expires > 0 && $Expires < 315360000) {
-            $Expires += $now;
-        }
-        if ($Expires > 0 && $Expires <= $now) {
-            $Expires = 0; // already over when added (e.g. time() - 10): no expiry instead of deleting at once
-        }
-        if (!$this->Lock()) {
-            return 0;
-        }
-        try {
-            $messages = $this->LoadMessages();
-            $number = $this->ReadAttributeInteger('Counter') + 1;
-            $this->WriteAttributeInteger('Counter', $number);
-            $messages[] = [
-                'n'    => $number,
-                'ts'   => $now,
-                'text' => $Text,
-                'cat'  => $Category,
-                'exp'  => max(0, $Expires),
-                'rm'   => $Removable,
-                'sid'  => $SenderID
-            ];
-            $max = max(1, $this->ReadPropertyInteger('MaxMessages'));
-            if (count($messages) > $max) {
-                $messages = array_slice($messages, -$max);
-            }
-            $this->SaveMessages($messages);
-        } finally {
-            $this->Unlock();
-        }
-        $this->UpdateDisplay();
-        return $number;
+        return $this->Store('', $Text, $Category, $Expires, $Removable, $SenderID);
+    }
+
+    /**
+     * Adds a message in the uniform structure <date> <time> <sender ID> <title> <description>.
+     * Date and time come from the moment of adding. Parameters otherwise as MZ_AddEx.
+     */
+    public function AddMessage(string $Title, string $Description, int $Category, int $Expires, bool $Removable, int $SenderID): int
+    {
+        return $this->Store(trim($Title), $Description, $Category, $Expires, $Removable, $SenderID);
     }
 
     /** Removes one message (also messages without OK button). */
@@ -224,7 +201,8 @@ class MessageList extends IPSModuleStrict
                     'cat'  => (int) ($row['category'] ?? ($row['type'] ?? ($row['cat'] ?? 0))),
                     'exp'  => $expires,
                     'rm'   => (bool) $removable,
-                    'sid'  => (int) ($row['sender'] ?? ($row['sid'] ?? 0))
+                    'sid'  => (int) ($row['sender'] ?? ($row['sid'] ?? 0)),
+                    'ti'   => (string) ($row['title'] ?? ($row['ti'] ?? ''))
                 ];
                 $count++;
             }
@@ -287,6 +265,49 @@ class MessageList extends IPSModuleStrict
         }
     }
 
+    private function Store(string $title, string $text, int $category, int $expires, bool $removable, int $senderID): int
+    {
+        $Text = $text;
+        $Category = $category;
+        $Expires = $expires;
+        $Removable = $removable;
+        $SenderID = $senderID;
+        $now = time();
+        if ($Expires > 0 && $Expires < 315360000) {
+            $Expires += $now;
+        }
+        if ($Expires > 0 && $Expires <= $now) {
+            $Expires = 0; // already over when added (e.g. time() - 10): no expiry instead of deleting at once
+        }
+        if (!$this->Lock()) {
+            return 0;
+        }
+        try {
+            $messages = $this->LoadMessages();
+            $number = $this->ReadAttributeInteger('Counter') + 1;
+            $this->WriteAttributeInteger('Counter', $number);
+            $messages[] = [
+                'n'    => $number,
+                'ts'   => $now,
+                'text' => $Text,
+                'cat'  => $Category,
+                'exp'  => max(0, $Expires),
+                'rm'   => $Removable,
+                'sid'  => $SenderID,
+                'ti'   => $title
+            ];
+            $max = max(1, $this->ReadPropertyInteger('MaxMessages'));
+            if (count($messages) > $max) {
+                $messages = array_slice($messages, -$max);
+            }
+            $this->SaveMessages($messages);
+        } finally {
+            $this->Unlock();
+        }
+        $this->UpdateDisplay();
+        return $number;
+    }
+
     private function RemoveWhere(callable $match, bool $alwaysUpdate = false): int
     {
         if (!$this->Lock()) {
@@ -338,6 +359,7 @@ class MessageList extends IPSModuleStrict
             $m['rm'] = (bool) ($m['rm'] ?? true);
             $m['sid'] = (int) ($m['sid'] ?? 0);
             $m['text'] = (string) ($m['text'] ?? '');
+            $m['ti'] = (string) ($m['ti'] ?? '');
         }
         unset($m);
         return $messages;
@@ -388,6 +410,7 @@ class MessageList extends IPSModuleStrict
                 'col'   => $categories[$m['cat']]['color'] ?? '#9AA0A8',
                 'rm'    => $m['rm'],
                 'exp'   => $this->EffectiveExpiry($m, isset($exempt[$m['cat']]) ? 0 : $duration),
+                'ti'    => $m['ti'] !== '' ? $m['ti'] : $text['title'],
                 'lines' => $text['lines']
             ];
         }

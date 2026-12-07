@@ -40,6 +40,7 @@ plus any number of **message overviews** that combine several lists in one tile.
 |---|---|
 | `int MZ_Add(int $ID, string $Text, int $Category)` | Message without expiry, with OK. Returns the message number. |
 | `int MZ_AddEx(int $ID, string $Text, int $Category, int $Expires, bool $Removable, int $SenderID)` | `$Expires`: 0 = no expiry, seconds from now (< 10 years) or Unix timestamp. `$Removable = false`: no OK button. `$SenderID`: shown in the sender column (0 = none/from the text). |
+| `int MZ_AddMessage(int $ID, string $Title, string $Description, int $Category, int $Expires, bool $Removable, int $SenderID)` | Message in the uniform structure (see below). |
 | `bool MZ_Remove(int $ID, int $Number)` | Delete one message. |
 | `int MZ_RemoveCategory(int $ID, int $Category)` | Delete all messages of a category. |
 | `int MZ_RemoveAll(int $ID)` | Delete all messages. |
@@ -55,6 +56,14 @@ $nr = MZ_AddEx(12345, '<b>Washing machine</b> finished [OFF]', 0, 3600, true, $_
 ```
 
 Actions in the tile only delete confirmable messages; `MZ_Remove…` from scripts also deletes messages without OK button.
+
+## Uniform message structure
+
+Every message is shown as `<date> <time> <sender ID> <title> <description>`. Date and time are the moment the message was added, the sender ID is `$SenderID` (e.g. `$_IPS['SELF']`). With `MZ_AddMessage` title and description are passed separately. Texts from `MZ_Add`/`MZ_AddEx` are split automatically: a leading `dd.mm.yyyy hh:mm:ss (12345)` is taken as date, time and sender, the bold beginning (or a short text in front of the first `[STATUS]`) becomes the title.
+
+```php
+MZ_AddMessage(12345, 'Washing machine', 'Programme finished [OFF]', 0, 3600, true, $_IPS['SELF']);
+```
 
 ## License
 
