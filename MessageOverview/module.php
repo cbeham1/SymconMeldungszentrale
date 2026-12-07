@@ -19,6 +19,7 @@ class MessageOverview extends IPSModuleStrict
         parent::Create();
 
         $this->RegisterPropertyString('Lists', '[]');
+        $this->RegisterPropertyString('CategoryFilter', '');
         $this->RegisterPropertyBoolean('GroupByList', true);
         $this->RegisterPropertyBoolean('ShowListName', true);
         $this->RegisterPropertyBoolean('NewestFirst', true);
@@ -118,10 +119,32 @@ class MessageOverview extends IPSModuleStrict
             }
             $lists = [$p['l']];
         }
-        $value = (string) json_encode($p);
-        foreach ($lists as $listID) {
-            IPS_RequestAction($listID, $action, $value);
+        $filter = $this->CategoryFilter();
+        if (count($filter) > 0 && $action === 'RemoveCategory' && !in_array($p['c'], $filter, true)) {
+            return;
         }
+        foreach ($lists as $listID) {
+            if (count($filter) > 0 && $action === 'RemoveAll') {
+                // filtered overview: only delete the categories that are shown
+                foreach ($filter as $category) {
+                    IPS_RequestAction($listID, 'RemoveCategory', (string) json_encode(['c' => $category]));
+                }
+                continue;
+            }
+            IPS_RequestAction($listID, $action, (string) json_encode($p));
+        }
+    }
+
+    /** Category numbers shown by this overview (empty = all). */
+    private function CategoryFilter(): array
+    {
+        $result = [];
+        foreach (preg_split('~[\s,;]+~', $this->ReadPropertyString('CategoryFilter')) ?: [] as $part) {
+            if (preg_match('~^-?\d+$~', $part)) {
+                $result[] = (int) $part;
+            }
+        }
+        return array_values(array_unique($result));
     }
 
     private function ConfiguredLists(): array
@@ -157,9 +180,20 @@ class MessageOverview extends IPSModuleStrict
     private function BuildView(): array
     {
         $lists = [];
+        $filter = $this->CategoryFilter();
         foreach ($this->ConfiguredLists() as $listID) {
             $data = json_decode(MZ_GetDisplayData($listID), true);
             if (is_array($data)) {
+                if (count($filter) > 0) {
+                    $data['msgs'] = array_values(array_filter($data['msgs'], static function (array $m) use ($filter): bool
+                    {
+                        return in_array($m['c'], $filter, true);
+                    }));
+                    $data['cats'] = array_values(array_filter($data['cats'], static function (array $c) use ($filter): bool
+                    {
+                        return in_array($c['c'], $filter, true);
+                    }));
+                }
                 $lists[] = $data;
             }
         }
