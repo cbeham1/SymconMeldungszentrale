@@ -59,7 +59,7 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mz-hide{visibility:hidden}
 .mz-none{color:var(--sub);padding:1em .2em}
 /* compact design (like classic message boards): no toolbar, narrow rows, small OK buttons */
-.mzc .mz-in{padding:46px 16px 10px;gap:0;line-height:1.25}
+.mzc .mz-in{padding:54px 16px 10px;gap:0;line-height:1.25}
 .mzc .mz-row{padding:.38em .3em .38em .4em;gap:.7em;box-shadow:none;align-items:center;border-bottom:none;border-radius:3px}
 .mzc .mz-meta{color:var(--fg)}
 .mzc .mz-s{width:3.2em}
@@ -67,9 +67,7 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mzc .mz-ok{font-size:.85em;padding:.2em .65em}
 .mzc .mz-body{padding-right:8px}
 .mzc .mz-set{margin-bottom:.5em}
-.mz-gearline{display:flex;justify-content:flex-end;margin:-6px 8px 4px 0}
-.mz-lbl{width:auto;padding:.2em .7em;gap:.4em;font-size:.85em;color:var(--sub)}
-.mz-lbl:hover,.mz-lbl.mz-on{color:var(--fg)}
+
 /* view "delete per list" */
 .mz-ctl{font-size:1.2em}
 .mz-crow{display:flex;align-items:center;flex-wrap:wrap;gap:.55em;padding:.75em .4em;border-bottom:1px solid var(--line)}
@@ -212,16 +210,8 @@ function render() {
   const gear = button('mz-btn mz-ico' + (showSettings ? ' mz-on' : ''), '', D.L.settings);
   gear.append(gearIcon());
   gear.onclick = () => { showSettings = !showSettings; render(); };
-  if (D.compact) {
-    // compact: labelled gear button in a narrow line below the title (the title band of the visualization does not pass clicks)
-    const cur = D.durs.find(([sec]) => sec === (D.lists[0] ? D.lists[0].duration : 0));
-    const lbl = button('mz-btn mz-ico mz-lbl' + (showSettings ? ' mz-on' : ''), '', D.L.duration);
-    lbl.append(gearIcon(), document.createTextNode(D.L.durshort + ': ' + (cur ? cur[1] : '')));
-    lbl.onclick = gear.onclick;
-    const g = el('div', 'mz-gearline');
-    g.append(lbl);
-    root.append(g);
-  } else {
+  // compact design: no toolbar at all (display duration via an overview in view "delete per list")
+  if (!D.compact) {
     bar.append(gear);
     root.append(bar);
   }
