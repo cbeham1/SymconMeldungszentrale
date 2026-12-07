@@ -43,6 +43,9 @@ class MessageOverview extends IPSModuleStrict
         parent::ApplyChanges();
 
         $this->RegisterMessage(0, IPS_KERNELSTARTED);
+        if (IPS_GetKernelRunlevel() !== KR_READY) {
+            return; // during start-up the lists are not loaded yet; IPS_KERNELSTARTED calls ApplyChanges again
+        }
         foreach ($this->GetMessageList() as $sender => $messages) {
             foreach ($messages as $message) {
                 if ($sender !== 0) {
@@ -182,6 +185,9 @@ class MessageOverview extends IPSModuleStrict
     private function BuildView(): array
     {
         $lists = [];
+        if (IPS_GetKernelRunlevel() !== KR_READY) {
+            return $this->ComposeView([], true);
+        }
         $filter = $this->CategoryFilter();
         foreach ($this->ConfiguredLists() as $listID) {
             $data = json_decode(MZ_GetDisplayData($listID), true);
