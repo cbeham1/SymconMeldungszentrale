@@ -1,0 +1,17 @@
+{
+    "id": "{FC797F57-A6D7-4515-A937-4C2678FB9B57}",
+    "name": "Message List",
+    "type": 3,
+    "vendor": "",
+    "aliases": [
+        "Meldungsliste",
+        "Meldungsanzeige",
+        "Message display",
+        "Notification list"
+    ],
+    "url": "https://github.com/cbeham1/SymconMeldungszentrale/blob/main/MessageList/README.md",
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "MZ"
+}

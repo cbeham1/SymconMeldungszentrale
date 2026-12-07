@@ -1,0 +1,12 @@
+{
+    "id": "{9E8D54D0-777E-40E0-A983-7B5DA3481EE1}",
+    "author": "Christian Castillo-Beham",
+    "name": "Meldungszentrale Visu",
+    "url": "https://github.com/cbeham1/SymconMeldungszentrale",
+    "compatibility": {
+        "version": "8.2"
+    },
+    "version": "1.0",
+    "build": 1,
+    "date": 0
+}

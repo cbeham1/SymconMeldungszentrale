@@ -1,0 +1,377 @@
+<?php
+
+declare(strict_types=1);
+
+include_once __DIR__ . '/../libs/MessageCenterCommon.php';
+
+/**
+ * Message list: receives messages from scripts (MZ_Add/MZ_AddEx), keeps them until they are
+ * confirmed, deleted or expired and shows them as a tile (HTML-SDK) and optionally as HTML box
+ * for the legacy WebFront.
+ */
+class MessageList extends IPSModuleStrict
+{
+    use MessageCenterCommon;
+
+    private const LOCK_TIMEOUT = 5000;
+
+    public function Create(): void
+    {
+        parent::Create();
+
+        $this->RegisterPropertyString('Caption', '');
+        $this->RegisterPropertyString('Categories', (string) json_encode(self::DefaultCategories()));
+        $this->RegisterPropertyInteger('MaxMessages', 100);
+        $this->RegisterPropertyBoolean('NewestFirst', true);
+        $this->RegisterPropertyBoolean('ShowDate', true);
+        $this->RegisterPropertyBoolean('ShowSender', true);
+        $this->RegisterPropertyBoolean('ParseLeading', true);
+        $this->RegisterPropertyBoolean('HighlightStatus', true);
+        $this->RegisterPropertyBoolean('AllowDelete', true);
+        $this->RegisterPropertyBoolean('ConfirmDelete', true);
+        $this->RegisterPropertyInteger('FontSize', 13);
+        $this->RegisterPropertyInteger('Theme', 0);
+        $this->RegisterPropertyBoolean('LegacyWebFront', false);
+
+        $this->RegisterAttributeString('Messages', '[]');
+        $this->RegisterAttributeInteger('Counter', 0);
+        $this->RegisterAttributeInteger('Duration', 0);
+        $this->RegisterAttributeString('HookSecret', '');
+
+        $this->RegisterTimer('Cleanup', 0, 'MZ_Cleanup($_IPS[\'TARGET\']);');
+
+        $this->SetVisualizationType(1);
+    }
+
+    public function ApplyChanges(): void
+    {
+        parent::ApplyChanges();
+
+        $this->MaintainVariable('Count', $this->Translate('Number of messages'), VARIABLETYPE_INTEGER, '', 1, true);
+        $legacy = $this->ReadPropertyBoolean('LegacyWebFront');
+        $this->MaintainVariable('HTML', $this->Translate('Messages (WebFront)'), VARIABLETYPE_STRING, '~HTMLBox', 2, $legacy);
+        $this->ConfigureHook($legacy);
+        $this->SetStatus(102);
+        $this->UpdateDisplay();
+    }
+
+    public function GetVisualizationTile(): string
+    {
+        return $this->TileHtml($this->ComposeView([$this->DisplayData()], false));
+    }
+
+    public function RequestAction(string $Ident, mixed $Value): void
+    {
+        $this->HandleAction($Ident, $this->ActionParameters($Value));
+    }
+
+    // ---------------------------------------------------------------- public functions (MZ_*)
+
+    /** Adds a message without expiry that can be confirmed. Returns the message number. */
+    public function Add(string $Text, int $Category): int
+    {
+        return $this->AddEx($Text, $Category, 0, true, 0);
+    }
+
+    /**
+     * Adds a message. $Expires: 0 = no expiry, Unix timestamp, or seconds from now (values below 10 years).
+     * $Removable: false = no OK button, only scripts or expiry remove the message.
+     * $SenderID: object ID shown in the sender column (0 = none / taken from the text).
+     */
+    public function AddEx(string $Text, int $Category, int $Expires, bool $Removable, int $SenderID): int
+    {
+        $now = time();
+        if ($Expires > 0 && $Expires < 315360000) {
+            $Expires += $now;
+        }
+        if (!$this->Lock()) {
+            return 0;
+        }
+        try {
+            $messages = $this->LoadMessages();
+            $number = $this->ReadAttributeInteger('Counter') + 1;
+            $this->WriteAttributeInteger('Counter', $number);
+            $messages[] = [
+                'n'    => $number,
+                'ts'   => $now,
+                'text' => $Text,
+                'cat'  => $Category,
+                'exp'  => max(0, $Expires),
+                'rm'   => $Removable,
+                'sid'  => $SenderID
+            ];
+            $max = max(1, $this->ReadPropertyInteger('MaxMessages'));
+            if (count($messages) > $max) {
+                $messages = array_slice($messages, -$max);
+            }
+            $this->SaveMessages($messages);
+        } finally {
+            $this->Unlock();
+        }
+        $this->UpdateDisplay();
+        return $number;
+    }
+
+    /** Removes one message (also messages without OK button). */
+    public function Remove(int $Number): bool
+    {
+        return $this->RemoveWhere(static function (array $m) use ($Number): bool
+        {
+            return $m['n'] === $Number;
+        }) > 0;
+    }
+
+    /** Removes all messages of a category. Returns the number of removed messages. */
+    public function RemoveCategory(int $Category): int
+    {
+        return $this->RemoveWhere(static function (array $m) use ($Category): bool
+        {
+            return $m['cat'] === $Category;
+        });
+    }
+
+    /** Removes all messages. Returns the number of removed messages. */
+    public function RemoveAll(): int
+    {
+        return $this->RemoveWhere(static function (array $m): bool
+        {
+            return true;
+        });
+    }
+
+    /** All stored messages as JSON. */
+    public function ExportMessages(): string
+    {
+        return (string) json_encode($this->LoadMessages(), JSON_UNESCAPED_UNICODE);
+    }
+
+    /** Display data of this list (used by the message overview). */
+    public function GetDisplayData(): string
+    {
+        return (string) json_encode($this->DisplayData(), JSON_UNESCAPED_UNICODE);
+    }
+
+    /** Maximum display duration in seconds before messages are deleted automatically (0 = as set by the script). */
+    public function SetDisplayDuration(int $Seconds): void
+    {
+        $this->WriteAttributeInteger('Duration', max(0, $Seconds));
+        $this->Cleanup();
+    }
+
+    public function GetDisplayDuration(): int
+    {
+        return $this->ReadAttributeInteger('Duration');
+    }
+
+    /**
+     * Imports messages (JSON list or object). Fields per message: text, timestamp|ts, expires|exp,
+     * removable|rm, category|type|cat, sender|sid. Returns the number of imported messages.
+     */
+    public function ImportMessages(string $Messages): int
+    {
+        $rows = json_decode($Messages, true);
+        if (!is_array($rows)) {
+            return 0;
+        }
+        if (!$this->Lock()) {
+            return 0;
+        }
+        $count = 0;
+        try {
+            $messages = $this->LoadMessages();
+            $number = $this->ReadAttributeInteger('Counter');
+            foreach ($rows as $row) {
+                if (!is_array($row) || !isset($row['text'])) {
+                    continue;
+                }
+                $removable = $row['removable'] ?? ($row['rm'] ?? true);
+                if (is_string($removable)) {
+                    $removable = !in_array(strtolower($removable), ['false', '0', ''], true);
+                }
+                $messages[] = [
+                    'n'    => ++$number,
+                    'ts'   => (int) ($row['timestamp'] ?? ($row['ts'] ?? time())),
+                    'text' => (string) $row['text'],
+                    'cat'  => (int) ($row['category'] ?? ($row['type'] ?? ($row['cat'] ?? 0))),
+                    'exp'  => max(0, (int) ($row['expires'] ?? ($row['exp'] ?? 0))),
+                    'rm'   => (bool) $removable,
+                    'sid'  => (int) ($row['sender'] ?? ($row['sid'] ?? 0))
+                ];
+                $count++;
+            }
+            usort($messages, static function (array $a, array $b): int
+            {
+                return [$a['ts'], $a['n']] <=> [$b['ts'], $b['n']];
+            });
+            $this->WriteAttributeInteger('Counter', $number);
+            $this->SaveMessages($messages);
+        } finally {
+            $this->Unlock();
+        }
+        $this->Cleanup();
+        return $count;
+    }
+
+    /** Removes expired messages and plans the next check (called by the timer). */
+    public function Cleanup(): void
+    {
+        $duration = $this->ReadAttributeInteger('Duration');
+        $now = time();
+        $this->RemoveWhere(function (array $m) use ($duration, $now): bool
+        {
+            $expiry = $this->EffectiveExpiry($m, $duration);
+            return $expiry > 0 && $expiry <= $now;
+        }, true);
+    }
+
+    // ---------------------------------------------------------------- internal
+
+    protected function HandleAction(string $action, array $p): void
+    {
+        switch ($action) {
+            case 'Remove':
+                $this->RemoveWhere(static function (array $m) use ($p): bool
+                {
+                    return $m['n'] === $p['n'] && $m['rm'];
+                });
+                break;
+            case 'RemoveCategory':
+                $this->RemoveWhere(static function (array $m) use ($p): bool
+                {
+                    return $m['cat'] === $p['c'] && $m['rm'];
+                });
+                break;
+            case 'RemoveAll':
+                $this->RemoveWhere(static function (array $m): bool
+                {
+                    return $m['rm'];
+                });
+                break;
+            case 'Duration':
+                if (in_array($p['s'], $this->DurationOptions(), true)) {
+                    $this->SetDisplayDuration($p['s']);
+                }
+                break;
+            default:
+                throw new Exception($this->Translate('Invalid action'));
+        }
+    }
+
+    private function RemoveWhere(callable $match, bool $alwaysUpdate = false): int
+    {
+        if (!$this->Lock()) {
+            return 0;
+        }
+        try {
+            $messages = $this->LoadMessages();
+            $kept = array_values(array_filter($messages, static function (array $m) use ($match): bool
+            {
+                return !$match($m);
+            }));
+            $removed = count($messages) - count($kept);
+            if ($removed > 0) {
+                $this->SaveMessages($kept);
+            }
+        } finally {
+            $this->Unlock();
+        }
+        if ($removed > 0 || $alwaysUpdate) {
+            $this->UpdateDisplay();
+        }
+        return $removed;
+    }
+
+    private function LoadMessages(): array
+    {
+        $messages = json_decode($this->ReadAttributeString('Messages'), true);
+        if (!is_array($messages)) {
+            return [];
+        }
+        foreach ($messages as &$m) {
+            $m['n'] = (int) ($m['n'] ?? 0);
+            $m['ts'] = (int) ($m['ts'] ?? 0);
+            $m['cat'] = (int) ($m['cat'] ?? 0);
+            $m['exp'] = (int) ($m['exp'] ?? 0);
+            $m['rm'] = (bool) ($m['rm'] ?? true);
+            $m['sid'] = (int) ($m['sid'] ?? 0);
+            $m['text'] = (string) ($m['text'] ?? '');
+        }
+        unset($m);
+        return $messages;
+    }
+
+    private function SaveMessages(array $messages): void
+    {
+        $this->WriteAttributeString('Messages', (string) json_encode(array_values($messages), JSON_UNESCAPED_UNICODE));
+    }
+
+    private function Lock(): bool
+    {
+        if (IPS_SemaphoreEnter('MessageCenter' . $this->InstanceID, self::LOCK_TIMEOUT)) {
+            return true;
+        }
+        $this->LogMessage($this->Translate('Message list is busy, change discarded'), KL_WARNING);
+        return false;
+    }
+
+    private function Unlock(): void
+    {
+        IPS_SemaphoreLeave('MessageCenter' . $this->InstanceID);
+    }
+
+    private function DisplayData(): array
+    {
+        $categories = $this->CategoryMap($this->ReadPropertyString('Categories'));
+        $parse = $this->ReadPropertyBoolean('ParseLeading');
+        $highlight = $this->ReadPropertyBoolean('HighlightStatus');
+        $duration = $this->ReadAttributeInteger('Duration');
+
+        $cats = [];
+        foreach ($categories as $number => $info) {
+            $cats[] = ['c' => $number, 'name' => $info['name'] !== '' ? $info['name'] : (string) $number, 'col' => $info['color']];
+        }
+        $messages = [];
+        foreach ($this->LoadMessages() as $m) {
+            $text = $this->AnalyzeText($m['text'], $parse, $highlight);
+            $messages[] = [
+                'l'     => $this->InstanceID,
+                'n'     => $m['n'],
+                'ts'    => $m['ts'],
+                'd'     => $text['date'] !== '' ? $text['date'] : date('d.m.Y', $m['ts']),
+                't'     => $text['time'] !== '' ? $text['time'] : date('H:i:s', $m['ts']),
+                's'     => $m['sid'] > 0 ? $m['sid'] : $text['sender'],
+                'c'     => $m['cat'],
+                'col'   => $categories[$m['cat']]['color'] ?? '#9AA0A8',
+                'rm'    => $m['rm'],
+                'exp'   => $this->EffectiveExpiry($m, $duration),
+                'lines' => $text['lines']
+            ];
+        }
+        $caption = trim($this->ReadPropertyString('Caption'));
+        return [
+            'id'       => $this->InstanceID,
+            'name'     => $caption !== '' ? $caption : IPS_GetName($this->InstanceID),
+            'duration' => $duration,
+            'cats'     => $cats,
+            'msgs'     => $messages
+        ];
+    }
+
+    private function UpdateDisplay(): void
+    {
+        $data = $this->DisplayData();
+
+        // next automatic deletion
+        $next = 0;
+        foreach ($data['msgs'] as $m) {
+            if ($m['exp'] > 0 && ($next === 0 || $m['exp'] < $next)) {
+                $next = $m['exp'];
+            }
+        }
+        $this->SetTimerInterval('Cleanup', $next > 0 ? min(3600, max(1, $next - time())) * 1000 : 0);
+
+        $this->PushView($this->ComposeView([$data], false));
+        // also on unchanged count: the overview listens to updates of this variable
+        $this->SetValue('Count', count($data['msgs']));
+    }
+}

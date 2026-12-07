@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+.mzv{--fg:#e9edf1;--sub:#9aa5b1;--box:rgba(255,255,255,.05);--line:rgba(255,255,255,.09);--on:#2fb35a;--offbg:#3a3e47;--offfg:#fff}
+.mzv.mzl{--fg:#1f2933;--sub:#5b6672;--box:rgba(0,0,0,.035);--line:rgba(0,0,0,.1);--offbg:#d9dce1;--offfg:#1f2933}
+html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
+*{box-sizing:border-box}
+/* own class names with prefix mz- (short names are used by the visualization) */
+.mzv{height:100%;container-type:inline-size;color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.mz-in{height:100%;display:flex;flex-direction:column;gap:.5em;padding:44px 12px 10px;line-height:1.3}
+.mz-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;flex:none}
+.mz-chip{display:inline-flex;align-items:stretch;border-radius:1em;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);overflow:hidden;font-size:.88em}
+.mz-chip.mz-sel{background:color-mix(in srgb,var(--c) 38%,transparent);border-color:var(--c)}
+.mz-chip button{font:inherit;color:var(--fg);background:none;border:none;cursor:pointer;padding:.22em .65em;white-space:nowrap}
+.mz-chip button:first-child::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--c);margin-right:.4em;vertical-align:.05em}
+.mz-chip .mz-x{border-left:1px solid color-mix(in srgb,var(--c) 45%,transparent);padding:.22em .5em;opacity:.8}
+.mz-chip .mz-x:hover{opacity:1;background:color-mix(in srgb,var(--c) 30%,transparent)}
+.mz-sp{flex:1}
+.mz-btn{font:inherit;font-size:.88em;color:var(--fg);background:var(--box);border:1px solid var(--line);border-radius:1em;padding:.22em .8em;cursor:pointer;white-space:nowrap}
+.mz-btn:hover{border-color:var(--fg)}
+.mz-ico{width:1.9em;height:1.9em;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.mz-ico svg{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mz-btn.mz-on{background:color-mix(in srgb,var(--fg) 16%,transparent);border-color:var(--fg)}
+.mz-ask,.mz-chip button.mz-ask{background:#c0392b!important;color:#fff!important;border-color:#c0392b!important;opacity:1}
+.mz-set{flex:none;background:var(--box);border:1px solid var(--line);border-radius:10px;padding:.5em .7em;display:flex;flex-direction:column;gap:.45em;font-size:.9em}
+.mz-set b{font-weight:600}
+.mz-srow{display:flex;flex-wrap:wrap;align-items:center;gap:.35em}
+.mz-srow span{min-width:9em;color:var(--sub)}
+.mz-body{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.mz-body::-webkit-scrollbar{width:6px}.mz-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.mz-grp{display:flex;align-items:center;gap:.5em;margin:.7em 0 .2em;font-weight:600;color:var(--sub);font-size:.9em}
+.mz-grp:first-child{margin-top:0}
+.mz-grp i{font-style:normal;font-weight:400}
+.mz-grp .mz-btn{font-size:.85em;padding:.1em .6em}
+.mz-row{display:flex;align-items:flex-start;gap:.5em;padding:.35em .2em .35em .55em;border-bottom:1px solid var(--line);box-shadow:inset 3px 0 0 var(--c);font-variant-numeric:tabular-nums}
+.mz-row.mz-gone{display:none}
+.mz-meta{display:flex;gap:.5em;flex:none;white-space:nowrap;color:var(--sub)}
+.mz-d{width:5.6em}.mz-t{width:4.4em}.mz-s{width:2.9em;font-weight:700;color:var(--fg)}
+.mz-x1{flex:1;min-width:0;overflow-wrap:anywhere}
+.mz-l2{color:var(--sub);font-size:.92em;margin-top:.15em}
+.mz-tag{color:var(--sub);font-size:.85em;margin-left:.4em;white-space:nowrap}
+.mz-p{--k:var(--c);display:inline-block;font-weight:700;font-size:.92em;line-height:1.35;letter-spacing:.02em;white-space:nowrap;padding:0 .5em;margin:0 .15em;border-radius:5px;border:1px solid color-mix(in srgb,var(--k) 40%,transparent);background:color-mix(in srgb,var(--k) 30%,transparent);color:color-mix(in srgb,var(--k) 12%,var(--fg))}
+.mz-p.mz-on{--k:var(--on);color:color-mix(in srgb,var(--on) 70%,var(--fg))}
+.mz-p.mz-off{background:var(--offbg);color:var(--offfg);border-color:transparent}
+.mz-ok{flex:none;display:inline-flex;align-items:center;gap:.3em;font:600 .88em/1 inherit;font-family:inherit;letter-spacing:.05em;color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent);border:1px solid var(--fg);border-radius:1em;padding:.3em .75em;cursor:pointer;margin-left:auto}
+.mz-ok::before{content:"\2713";font-size:.95em}
+.mz-ok:hover{background:var(--fg);color:var(--card-color,#24272e)}
+.mz-hide{visibility:hidden}
+.mz-none{color:var(--sub);padding:1em .2em}
+@container (max-width:460px){
+  .mz-row{flex-wrap:wrap;row-gap:.1em}
+  .mz-meta{width:100%;order:0;font-size:.85em}
+  .mz-d,.mz-t,.mz-s{width:auto}
+  .mz-x1{order:1;flex-basis:0}
+  .mz-ok{order:2}
+}
+</style>
+</head>
+<body>
+<div class="mzv" id="mzv"><div class="mz-in" id="mzin"></div></div>
+<script>
+// D: data of the module (see ComposeView() in libs/MessageCenterCommon.php); updates arrive via handleMessage
+let D = /*__DATA__*/null;
+let filter = null;
+let showSettings = false;
+
+const act = (ident, value) => { if (typeof requestAction === 'function') requestAction(ident, JSON.stringify(value)); };
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  return e;
+}
+function button(cls, text, title) {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  if (title) b.title = title;
+  return b;
+}
+// deleting needs a second click within 4 s (if configured)
+function confirmed(b, run) {
+  b.onclick = (ev) => {
+    ev.stopPropagation();
+    if (!D.confirm || b.classList.contains('mz-ask')) { run(); return; }
+    const old = b.textContent;
+    b.classList.add('mz-ask');
+    b.textContent = D.L.sure;
+    setTimeout(() => { if (b.isConnected) { b.classList.remove('mz-ask'); b.textContent = old; } }, 4000);
+  };
+}
+function gearIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const c = document.createElementNS(ns, 'circle');
+  c.setAttribute('cx', '12'); c.setAttribute('cy', '12'); c.setAttribute('r', '3');
+  const p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', 'M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1');
+  svg.append(c, p);
+  return svg;
+}
+
+function applyTheme() {
+  const root = document.getElementById('mzv');
+  if (D.theme === 1) { root.classList.remove('mzl'); return; }
+  if (D.theme === 2) { root.classList.add('mzl'); return; }
+  const lum = (name) => {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const probe = document.createElement('div');
+    probe.style.color = v;
+    document.body.append(probe);
+    const m = getComputedStyle(probe).color.match(/\d+(\.\d+)?/g);
+    probe.remove();
+    if (!v || !m) return -1;
+    return 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2];
+  };
+  const bg = lum('--card-color'), fg = lum('--content-color');
+  root.classList.toggle('mzl', bg < 0 ? matchMedia('(prefers-color-scheme: light)').matches : bg >= (fg < 0 ? 128 : fg));
+}
+
+function row(m) {
+  const r = el('div', 'mz-row');
+  r.style.setProperty('--c', m.col);
+  const meta = el('div', 'mz-meta');
+  if (D.date) meta.append(el('span', 'mz-d', m.d));
+  meta.append(el('span', 'mz-t', m.t));
+  if (D.sender) meta.append(el('span', 'mz-s', m.s > 0 ? m.s : ''));
+  r.append(meta);
+  const body = el('div', 'mz-x1');
+  if (m.lines.length === 0) m.lines = [[]];
+  m.lines.forEach((line, i) => {
+    const p = el('div', i ? 'mz-l2' : 'mz-l1');
+    line.forEach((seg) => {
+      if (seg.k === 'p') p.append(el('span', 'mz-p' + (seg.s ? ' mz-' + seg.s : ''), seg.v));
+      else if (seg.k === 'b') p.append(el('b', '', seg.v));
+      else p.append(document.createTextNode(seg.v));
+    });
+    if (i === 0 && D.ov && !D.group && D.lname) p.append(el('span', 'mz-tag', '· ' + m.ln));
+    body.append(p);
+  });
+  r.append(body);
+  const ok = button('mz-ok', D.L.ok);
+  if (!D.del || !m.rm) ok.classList.add('mz-hide');
+  ok.onclick = () => { r.classList.add('mz-gone'); act('Remove', { l: m.l, n: m.n }); };
+  r.append(ok);
+  return r;
+}
+
+function render() {
+  if (!D) return;
+  applyTheme();
+  const root = document.getElementById('mzin');
+  root.style.fontSize = D.font + 'px';
+  root.textContent = '';
+
+  if (filter !== null && !D.msgs.some((m) => m.c === filter)) filter = null;
+  const counts = {}, removable = {};
+  D.msgs.forEach((m) => { counts[m.c] = (counts[m.c] || 0) + 1; if (m.rm) removable[m.c] = true; });
+
+  // toolbar: categories (filter / delete), delete all, settings
+  const bar = el('div', 'mz-bar');
+  D.cats.filter((c) => counts[c.c]).forEach((c) => {
+    const chip = el('span', 'mz-chip' + (filter === c.c ? ' mz-sel' : ''));
+    chip.style.setProperty('--c', c.col);
+    const f = button('', c.name + ' ' + counts[c.c], D.L.filter);
+    f.onclick = () => { filter = filter === c.c ? null : c.c; render(); };
+    chip.append(f);
+    if (D.del && removable[c.c]) {
+      const x = button('mz-x', '✕', D.L.delcat);
+      confirmed(x, () => act('RemoveCategory', { l: 0, c: c.c }));
+      chip.append(x);
+    }
+    bar.append(chip);
+  });
+  bar.append(el('span', 'mz-sp'));
+  if (D.del && D.msgs.some((m) => m.rm)) {
+    const all = button('mz-btn', D.L.all);
+    confirmed(all, () => act('RemoveAll', { l: 0 }));
+    bar.append(all);
+  }
+  const gear = button('mz-btn mz-ico' + (showSettings ? ' mz-on' : ''), '', D.L.settings);
+  gear.append(gearIcon());
+  gear.onclick = () => { showSettings = !showSettings; render(); };
+  bar.append(gear);
+  root.append(bar);
+
+  // settings: display duration per list
+  if (showSettings) {
+    const set = el('div', 'mz-set');
+    set.append(el('b', '', D.L.duration));
+    D.lists.forEach((l) => {
+      const r = el('div', 'mz-srow');
+      if (D.ov) r.append(el('span', '', l.name));
+      D.durs.forEach(([sec, label]) => {
+        const b = button('mz-btn' + (l.duration === sec ? ' mz-on' : ''), label);
+        b.onclick = () => { l.duration = sec; act('Duration', { l: l.id, s: sec }); render(); };
+        r.append(b);
+      });
+      set.append(r);
+    });
+    root.append(set);
+  }
+
+  // messages
+  const body = el('div', 'mz-body');
+  const visible = D.msgs.filter((m) => filter === null || m.c === filter);
+  if (D.ov && D.group) {
+    D.lists.forEach((l) => {
+      const own = visible.filter((m) => m.l === l.id);
+      if (!own.length) return;
+      const g = el('div', 'mz-grp');
+      g.append(el('span', '', l.name), el('i', '', own.length));
+      if (D.del && own.some((m) => m.rm)) {
+        const clr = button('mz-btn', D.L.clear);
+        confirmed(clr, () => filter === null ? act('RemoveAll', { l: l.id }) : act('RemoveCategory', { l: l.id, c: filter }));
+        g.append(clr);
+      }
+      body.append(g);
+      own.forEach((m) => body.append(row(m)));
+    });
+  } else {
+    visible.forEach((m) => body.append(row(m)));
+  }
+  if (!visible.length) body.append(el('div', 'mz-none', D.L.none));
+  root.append(body);
+}
+
+function handleMessage(data) {
+  try { D = typeof data === 'string' ? JSON.parse(data) : data; } catch (e) { return; }
+  render();
+}
+render();
+</script>
+</body>
+</html>

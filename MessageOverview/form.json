@@ -1,0 +1,136 @@
+{
+    "elements": [
+        {
+            "type": "Label",
+            "caption": "Shows the messages of several message lists in one tile. Drag the instance into the tile visualization."
+        },
+        {
+            "type": "List",
+            "name": "Lists",
+            "caption": "Message lists",
+            "rowCount": 8,
+            "add": true,
+            "delete": true,
+            "changeOrder": true,
+            "columns": [
+                {
+                    "caption": "Message list instance",
+                    "name": "InstanceID",
+                    "width": "auto",
+                    "add": 0,
+                    "edit": {
+                        "type": "SelectInstance"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Display",
+            "items": [
+                {
+                    "type": "CheckBox",
+                    "name": "GroupByList",
+                    "caption": "Group by list"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "ShowListName",
+                    "caption": "Show list name with each message (without grouping)"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "NewestFirst",
+                    "caption": "Newest messages on top"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "ShowDate",
+                    "caption": "Show date"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "ShowSender",
+                    "caption": "Show sender ID"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "FontSize",
+                    "caption": "Font size",
+                    "suffix": "px",
+                    "minimum": 9,
+                    "maximum": 24
+                },
+                {
+                    "type": "Select",
+                    "name": "Theme",
+                    "caption": "Design",
+                    "options": [
+                        {
+                            "caption": "Automatic (follows the visualization)",
+                            "value": 0
+                        },
+                        {
+                            "caption": "Dark",
+                            "value": 1
+                        },
+                        {
+                            "caption": "Light",
+                            "value": 2
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Operation in the tile",
+            "items": [
+                {
+                    "type": "CheckBox",
+                    "name": "AllowDelete",
+                    "caption": "Allow confirming and deleting (OK, per category, per list, all)"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "ConfirmDelete",
+                    "caption": "Deleting several messages needs a second click"
+                },
+                {
+                    "type": "Label",
+                    "caption": "The display duration before automatic deletion is set per list in the tile (gear button)."
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Legacy WebFront (optional)",
+            "items": [
+                {
+                    "type": "CheckBox",
+                    "name": "LegacyWebFront",
+                    "caption": "Create HTML box variable for the legacy WebFront (OK buttons via WebHook)"
+                }
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "type": "Button",
+            "caption": "Redraw",
+            "onClick": "MZU_Update($id);"
+        }
+    ],
+    "status": [
+        {
+            "code": 104,
+            "icon": "inactive",
+            "caption": "No message list selected"
+        },
+        {
+            "code": 200,
+            "icon": "error",
+            "caption": "At least one selected instance is not a message list"
+        }
+    ]
+}

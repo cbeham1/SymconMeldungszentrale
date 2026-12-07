@@ -1,0 +1,186 @@
+{
+    "elements": [
+        {
+            "type": "Label",
+            "caption": "Scripts add messages with MZ_Add or MZ_AddEx. Drag the instance into the tile visualization to show the messages."
+        },
+        {
+            "type": "ValidationTextBox",
+            "name": "Caption",
+            "caption": "Name in overviews (empty = instance name)"
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Categories",
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "The category number is passed by the script (MZ_Add, parameter Category) and determines name and colour. Any number of categories."
+                },
+                {
+                    "type": "List",
+                    "name": "Categories",
+                    "caption": "Categories",
+                    "rowCount": 7,
+                    "add": true,
+                    "delete": true,
+                    "sort": {
+                        "column": "Category",
+                        "direction": "ascending"
+                    },
+                    "columns": [
+                        {
+                            "caption": "Number",
+                            "name": "Category",
+                            "width": "90px",
+                            "add": 5,
+                            "edit": {
+                                "type": "NumberSpinner",
+                                "minimum": -100,
+                                "maximum": 1000
+                            }
+                        },
+                        {
+                            "caption": "Name",
+                            "name": "Name",
+                            "width": "auto",
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        },
+                        {
+                            "caption": "Colour",
+                            "name": "Color",
+                            "width": "120px",
+                            "add": 10132648,
+                            "edit": {
+                                "type": "SelectColor",
+                                "allowTransparent": false
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Display",
+            "items": [
+                {
+                    "type": "NumberSpinner",
+                    "name": "MaxMessages",
+                    "caption": "Maximum number of messages (oldest are dropped)",
+                    "minimum": 1,
+                    "maximum": 1000
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "NewestFirst",
+                    "caption": "Newest messages on top"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "ShowDate",
+                    "caption": "Show date"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "ShowSender",
+                    "caption": "Show sender ID"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "ParseLeading",
+                    "caption": "Take date, time and sender ID from the beginning of the text (\"dd.mm.yyyy hh:mm:ss (12345) …\")"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "HighlightStatus",
+                    "caption": "Show [TEXT] in square brackets as status field"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "FontSize",
+                    "caption": "Font size",
+                    "suffix": "px",
+                    "minimum": 9,
+                    "maximum": 24
+                },
+                {
+                    "type": "Select",
+                    "name": "Theme",
+                    "caption": "Design",
+                    "options": [
+                        {
+                            "caption": "Automatic (follows the visualization)",
+                            "value": 0
+                        },
+                        {
+                            "caption": "Dark",
+                            "value": 1
+                        },
+                        {
+                            "caption": "Light",
+                            "value": 2
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Operation in the tile",
+            "items": [
+                {
+                    "type": "CheckBox",
+                    "name": "AllowDelete",
+                    "caption": "Allow confirming and deleting (OK, per category, all)"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "ConfirmDelete",
+                    "caption": "Deleting several messages needs a second click"
+                },
+                {
+                    "type": "Label",
+                    "caption": "The display duration before automatic deletion is set in the tile (gear button)."
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Legacy WebFront (optional)",
+            "items": [
+                {
+                    "type": "CheckBox",
+                    "name": "LegacyWebFront",
+                    "caption": "Create HTML box variable for the legacy WebFront (OK buttons via WebHook)"
+                }
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "type": "Label",
+            "caption": "Example: MZ_AddEx(12345, 'Washing machine [ON]', 0, 3600, true, 0); // text, category, expiry (s or timestamp), confirmable, sender ID"
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "Button",
+                    "caption": "Test message",
+                    "onClick": "MZ_AddEx($id, 'Test message [OK] <br>second line', 3, 3600, true, 0);"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Delete all messages",
+                    "confirm": "Delete all messages of this list?",
+                    "onClick": "MZ_RemoveAll($id);"
+                }
+            ]
+        }
+    ],
+    "status": []
+}

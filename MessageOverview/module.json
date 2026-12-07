@@ -1,0 +1,16 @@
+{
+    "id": "{1D3D683A-09FF-43DB-BC2D-FC9D7FFB7CCA}",
+    "name": "Message Overview",
+    "type": 3,
+    "vendor": "",
+    "aliases": [
+        "Meldungsübersicht",
+        "Meldungen Übersicht",
+        "Notification overview"
+    ],
+    "url": "https://github.com/cbeham1/SymconMeldungszentrale/blob/main/MessageOverview/README.md",
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "MZU"
+}

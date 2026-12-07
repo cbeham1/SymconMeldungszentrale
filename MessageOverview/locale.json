@@ -1,0 +1,43 @@
+{
+    "translations": {
+        "de": {
+            "Allow confirming and deleting (OK, per category, per list, all)": "Bestätigen und Löschen erlauben (OK, je Kategorie, je Liste, alle)",
+            "At least one selected instance is not a message list": "Mindestens eine ausgewählte Instanz ist keine Meldungsliste",
+            "Automatic (follows the visualization)": "Automatisch (folgt der Visualisierung)",
+            "Clear": "Leeren",
+            "Create HTML box variable for the legacy WebFront (OK buttons via WebHook)": "HTML-Box-Variable für das alte WebFront anlegen (OK-Knöpfe über WebHook)",
+            "Dark": "Dunkel",
+            "Delete all": "Alle löschen",
+            "Delete all messages of this category": "Alle Meldungen dieser Kategorie löschen",
+            "Deleting several messages needs a second click": "Löschen mehrerer Meldungen braucht einen zweiten Klick",
+            "Design": "Design",
+            "Display": "Darstellung",
+            "Display duration before automatic deletion": "Anzeigedauer bis zum automatischen Löschen",
+            "Font size": "Schriftgröße",
+            "Group by list": "Nach Liste gruppieren",
+            "Invalid action": "Ungültige Aktion",
+            "Legacy WebFront (optional)": "Altes WebFront (optional)",
+            "Light": "Hell",
+            "Message Overview": "Meldungsübersicht",
+            "Message list instance": "Instanz der Meldungsliste",
+            "Message lists": "Meldungslisten",
+            "Messages (WebFront)": "Meldungen (WebFront)",
+            "Newest messages on top": "Neueste Meldungen oben",
+            "No message list selected": "Keine Meldungsliste ausgewählt",
+            "No messages": "Keine Meldungen",
+            "OK": "OK",
+            "Operation in the tile": "Bedienung in der Kachel",
+            "Redraw": "Neu zeichnen",
+            "Script": "Skript",
+            "Settings": "Einstellungen",
+            "Show date": "Datum anzeigen",
+            "Show list name with each message (without grouping)": "Listenname bei jeder Meldung anzeigen (ohne Gruppierung)",
+            "Show only this category": "Nur diese Kategorie anzeigen",
+            "Show sender ID": "Absender-ID anzeigen",
+            "Shows the messages of several message lists in one tile. Drag the instance into the tile visualization.": "Zeigt die Meldungen mehrerer Meldungslisten in einer Kachel. Die Instanz in die Kachel-Visualisierung ziehen.",
+            "Sure?": "Sicher?",
+            "The display duration before automatic deletion is set per list in the tile (gear button).": "Die Anzeigedauer bis zum automatischen Löschen wird je Liste in der Kachel eingestellt (Zahnrad).",
+            "d": "T"
+        }
+    }
+}
