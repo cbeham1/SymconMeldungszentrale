@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-.mzv{--fg:#e9edf1;--sub:#9aa5b1;--box:rgba(255,255,255,.05);--line:rgba(255,255,255,.09);--on:#2fb35a;--offbg:#3a3e47;--offfg:#fff}
-.mzv.mzl{--fg:#1f2933;--sub:#5b6672;--box:rgba(0,0,0,.035);--line:rgba(0,0,0,.1);--offbg:#d9dce1;--offfg:#1f2933}
+.mzv{--fg:#e9edf1;--sub:#9aa5b1;--box:rgba(255,255,255,.05);--line:rgba(255,255,255,.09);--on:#2fb35a;--off:#9aa0a8}
+.mzv.mzl{--fg:#1f2933;--sub:#5b6672;--box:rgba(0,0,0,.035);--line:rgba(0,0,0,.1);--off:#7b828c}
 html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 *{box-sizing:border-box}
 /* own class names with prefix mz- (short names are used by the visualization) */
@@ -46,15 +46,17 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mz-l2{color:var(--sub);font-size:.92em;margin-top:.15em}
 .mz-tag{color:var(--sub);font-size:.85em;margin-left:.4em;white-space:nowrap}
 .mz-p{--k:var(--c);display:inline-block;font-weight:700;font-size:.92em;line-height:1.35;letter-spacing:.02em;white-space:nowrap;padding:0 .5em;margin:0 .15em;border-radius:5px;border:1px solid color-mix(in srgb,var(--k) 40%,transparent);background:color-mix(in srgb,var(--k) 30%,transparent);color:color-mix(in srgb,var(--k) 12%,var(--fg))}
-.mz-p.mz-on{--k:var(--on);color:color-mix(in srgb,var(--on) 70%,var(--fg))}
-.mz-p.mz-off{background:var(--offbg);color:var(--offfg);border-color:transparent}
+.mz-p.mz-on{--k:var(--on)}
+.mz-p.mz-off{--k:var(--off)}
 .mz-ok{flex:none;display:inline-flex;align-items:center;gap:.3em;font:600 .88em/1 inherit;font-family:inherit;letter-spacing:.05em;color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent);border:1px solid var(--fg);border-radius:5px;padding:.3em .75em;cursor:pointer;margin-left:auto}
 .mz-ok::before{content:"\2713";font-size:.95em}
+/* all OK buttons the same size */
+.mz-ok{min-width:4.2em;justify-content:center;box-sizing:border-box}
 .mz-ok:hover{background:var(--fg);color:var(--card-color,#24272e)}
 /* OK in the colour of the status field [..] of the row */
 .mz-ok.mz-okc{--k:var(--c);font-weight:700;border-color:color-mix(in srgb,var(--k) 40%,transparent);background:color-mix(in srgb,var(--k) 30%,transparent);color:color-mix(in srgb,var(--k) 12%,var(--fg))}
-.mz-ok.mz-okc.mz-on{--k:var(--on);color:color-mix(in srgb,var(--on) 70%,var(--fg))}
-.mz-ok.mz-okc.mz-off{background:var(--offbg);color:var(--offfg);border-color:transparent}
+.mz-ok.mz-okc.mz-on{--k:var(--on)}
+.mz-ok.mz-okc.mz-off{--k:var(--off)}
 .mz-ok.mz-okc:hover{background:var(--k);color:#fff}
 .mz-hide{visibility:hidden}
 .mz-none{color:var(--sub);padding:1em .2em}
