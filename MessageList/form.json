@@ -50,6 +50,15 @@
                             }
                         },
                         {
+                            "caption": "Keep (no display duration)",
+                            "name": "NoAutoDelete",
+                            "width": "200px",
+                            "add": false,
+                            "edit": {
+                                "type": "CheckBox"
+                            }
+                        },
+                        {
                             "caption": "Colour",
                             "name": "Color",
                             "width": "120px",

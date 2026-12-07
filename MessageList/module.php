@@ -166,7 +166,10 @@ class MessageList extends IPSModuleStrict
 
     /**
      * Imports messages (JSON list or object). Fields per message: text, timestamp|ts, expires|exp,
-     * removable|rm, category|type|cat, sender|sid. Returns the number of imported messages.
+     * removable|rm, category|type|cat, sender|sid, number|n. The message number is kept if given
+     * (field or numeric key of a JSON object) and still free, so scripts that stored it can still remove the message.
+     * Optionally {"counter": <last number used so far>, "messages": …}: new numbers continue after it.
+     * Returns the number of imported messages.
      */
     public function ImportMessages(string $Messages): int
     {
@@ -174,23 +177,40 @@ class MessageList extends IPSModuleStrict
         if (!is_array($rows)) {
             return 0;
         }
+        $minCounter = 0;
+        if (isset($rows['messages']) && is_array($rows['messages'])) {
+            $minCounter = (int) ($rows['counter'] ?? 0);
+            $rows = $rows['messages'];
+        }
         if (!$this->Lock()) {
             return 0;
         }
         $count = 0;
         try {
             $messages = $this->LoadMessages();
-            $number = $this->ReadAttributeInteger('Counter');
-            foreach ($rows as $row) {
-                if (!is_array($row) || !isset($row['text'])) {
+            $used = array_flip(array_column($messages, 'n'));
+            $wanted = [];
+            foreach ($rows as $key => $row) {
+                if (is_array($row) && isset($row['text'])) {
+                    $wanted[$key] = (int) ($row['number'] ?? ($row['n'] ?? (is_int($key) && !array_is_list($rows) ? $key : 0)));
+                }
+            }
+            $number = max($this->ReadAttributeInteger('Counter'), $minCounter, count($wanted) > 0 ? max($wanted) : 0);
+            foreach ($rows as $key => $row) {
+                if (!isset($wanted[$key])) {
                     continue;
                 }
+                $nr = $wanted[$key];
+                if ($nr <= 0 || isset($used[$nr])) {
+                    $nr = ++$number;
+                }
+                $used[$nr] = true;
                 $removable = $row['removable'] ?? ($row['rm'] ?? true);
                 if (is_string($removable)) {
                     $removable = !in_array(strtolower($removable), ['false', '0', ''], true);
                 }
                 $messages[] = [
-                    'n'    => ++$number,
+                    'n'    => $nr,
                     'ts'   => (int) ($row['timestamp'] ?? ($row['ts'] ?? time())),
                     'text' => (string) $row['text'],
                     'cat'  => (int) ($row['category'] ?? ($row['type'] ?? ($row['cat'] ?? 0))),
@@ -217,10 +237,11 @@ class MessageList extends IPSModuleStrict
     public function Cleanup(): void
     {
         $duration = $this->ReadAttributeInteger('Duration');
+        $exempt = $this->ExemptCategories();
         $now = time();
-        $this->RemoveWhere(function (array $m) use ($duration, $now): bool
+        $this->RemoveWhere(function (array $m) use ($duration, $exempt, $now): bool
         {
-            $expiry = $this->EffectiveExpiry($m, $duration);
+            $expiry = $this->EffectiveExpiry($m, isset($exempt[$m['cat']]) ? 0 : $duration);
             return $expiry > 0 && $expiry <= $now;
         }, true);
     }
@@ -282,6 +303,19 @@ class MessageList extends IPSModuleStrict
         return $removed;
     }
 
+    /** Categories that the display duration does not apply to: [number => true]. */
+    private function ExemptCategories(): array
+    {
+        $result = [];
+        $rows = json_decode($this->ReadPropertyString('Categories'), true);
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            if (is_array($row) && !empty($row['NoAutoDelete'])) {
+                $result[(int) $row['Category']] = true;
+            }
+        }
+        return $result;
+    }
+
     private function LoadMessages(): array
     {
         $messages = json_decode($this->ReadAttributeString('Messages'), true);
@@ -326,6 +360,7 @@ class MessageList extends IPSModuleStrict
         $parse = $this->ReadPropertyBoolean('ParseLeading');
         $highlight = $this->ReadPropertyBoolean('HighlightStatus');
         $duration = $this->ReadAttributeInteger('Duration');
+        $exempt = $this->ExemptCategories();
 
         $cats = [];
         foreach ($categories as $number => $info) {
@@ -344,7 +379,7 @@ class MessageList extends IPSModuleStrict
                 'c'     => $m['cat'],
                 'col'   => $categories[$m['cat']]['color'] ?? '#9AA0A8',
                 'rm'    => $m['rm'],
-                'exp'   => $this->EffectiveExpiry($m, $duration),
+                'exp'   => $this->EffectiveExpiry($m, isset($exempt[$m['cat']]) ? 0 : $duration),
                 'lines' => $text['lines']
             ];
         }

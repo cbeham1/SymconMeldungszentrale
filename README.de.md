@@ -14,7 +14,7 @@ dazu beliebig viele **Meldungsübersichten**, die mehrere Listen in einer Kachel
   1 Fehler (rot), 2 Warnung (gelb), 3 Automatik (blau), 4 Alarm (orange).
 - **Bedienung in der Kachel**: OK je Meldung, alle Meldungen einer Kategorie löschen, Liste leeren, alle löschen
   (auf Wunsch mit zweitem Klick zur Bestätigung), Filter nach Kategorie.
-- **Anzeigedauer in der Kachel** (Zahnrad): wie vom Skript, 1 h, 6 h, 12 h, 1 Tag, 3, 7 oder 30 Tage –
+- **Anzeigedauer in der Kachel** (Zahnrad; einzelne Kategorien können davon ausgenommen werden, z. B. Fehler): wie vom Skript, 1 h, 6 h, 12 h, 1 Tag, 3, 7 oder 30 Tage –
   je Liste, gilt auch für vorhandene Meldungen. Es gilt die kürzere Frist (Skript oder Einstellung).
 - **Textaufbereitung**: `<b>` fett, `<br>` neue Zeile (Folgezeilen kleiner), `[TEXT]` als farbiges Statusfeld
   (EIN/AN/ON grün, AUS/OFF grau, sonst Farbe der Kategorie). Beginnt der Text mit „TT.MM.JJJJ hh:mm:ss (12345)“,
@@ -45,7 +45,7 @@ dazu beliebig viele **Meldungsübersichten**, die mehrere Listen in einer Kachel
 | `int MZ_RemoveAll(int $ID)` | Alle Meldungen löschen. |
 | `void MZ_SetDisplayDuration(int $ID, int $Seconds)` / `int MZ_GetDisplayDuration(int $ID)` | Anzeigedauer (0 = wie vom Skript). |
 | `string MZ_ExportMessages(int $ID)` | Alle Meldungen als JSON. |
-| `int MZ_ImportMessages(int $ID, string $Messages)` | Meldungen aus JSON übernehmen (Felder `text`, `timestamp`, `expires`, `removable`, `category`/`type`). |
+| `int MZ_ImportMessages(int $ID, string $Messages)` | Meldungen aus JSON übernehmen (Felder `text`, `timestamp`, `expires`, `removable`, `category`/`type`, `number`; Meldungsnummern bleiben erhalten). |
 | `void MZU_Update(int $ID)` | Übersicht neu zeichnen. |
 
 Beispiel:

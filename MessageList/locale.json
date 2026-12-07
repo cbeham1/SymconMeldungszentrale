@@ -21,6 +21,7 @@
             "Example: MZ_AddEx(12345, 'Washing machine [ON]', 0, 3600, true, 0); // text, category, expiry (s or timestamp), confirmable, sender ID": "Beispiel: MZ_AddEx(12345, 'Waschmaschine [EIN]', 0, 3600, true, 0); // Text, Kategorie, Ablauf (s oder Zeitstempel), bestätigbar, Absender-ID",
             "Font size": "Schriftgröße",
             "Invalid action": "Ungültige Aktion",
+            "Keep (no display duration)": "Behalten (ohne Anzeigedauer)",
             "Legacy WebFront (optional)": "Altes WebFront (optional)",
             "Light": "Hell",
             "Maximum number of messages (oldest are dropped)": "Maximale Anzahl Meldungen (älteste entfallen)",
