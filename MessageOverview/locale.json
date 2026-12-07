@@ -9,6 +9,7 @@
             "Dark": "Dunkel",
             "Delete all": "Alle löschen",
             "Delete all messages of this category": "Alle Meldungen dieser Kategorie löschen",
+            "Delete per list (one row per list)": "Löschen je Liste (eine Zeile je Liste)",
             "Deleting several messages needs a second click": "Löschen mehrerer Meldungen braucht einen zweiten Klick",
             "Design": "Design",
             "Display": "Darstellung",
@@ -21,6 +22,7 @@
             "Message Overview": "Meldungsübersicht",
             "Message list instance": "Instanz der Meldungsliste",
             "Message lists": "Meldungslisten",
+            "Messages": "Meldungen",
             "Messages (WebFront)": "Meldungen (WebFront)",
             "Newest messages on top": "Neueste Meldungen oben",
             "No message list selected": "Keine Meldungsliste ausgewählt",
@@ -38,6 +40,7 @@
             "Shows the messages of several message lists in one tile. Drag the instance into the tile visualization.": "Zeigt die Meldungen mehrerer Meldungslisten in einer Kachel. Die Instanz in die Kachel-Visualisierung ziehen.",
             "Sure?": "Sicher?",
             "The display duration before automatic deletion is set per list in the tile (gear button).": "Die Anzeigedauer bis zum automatischen Löschen wird je Liste in der Kachel eingestellt (Zahnrad).",
+            "View": "Ansicht",
             "d": "T"
         }
     }

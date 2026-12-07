@@ -20,6 +20,7 @@ class MessageOverview extends IPSModuleStrict
 
         $this->RegisterPropertyString('Lists', '[]');
         $this->RegisterPropertyString('CategoryFilter', '');
+        $this->RegisterPropertyInteger('View', 0);
         $this->RegisterPropertyBoolean('GroupByList', true);
         $this->RegisterPropertyBoolean('ShowListName', true);
         $this->RegisterPropertyBoolean('NewestFirst', true);

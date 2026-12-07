@@ -50,6 +50,11 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mz-ok:hover{background:var(--fg);color:var(--card-color,#24272e)}
 .mz-hide{visibility:hidden}
 .mz-none{color:var(--sub);padding:1em .2em}
+/* view "delete per list" */
+.mz-crow{display:flex;align-items:center;flex-wrap:wrap;gap:.45em;padding:.55em .3em;border-bottom:1px solid var(--line)}
+.mz-cname{font-weight:600;min-width:12em}
+.mz-cnt{color:var(--sub);min-width:2.2em;font-variant-numeric:tabular-nums}
+.mz-crow.mz-empty{opacity:.55}
 @container (max-width:460px){
   .mz-row{flex-wrap:wrap;row-gap:.1em}
   .mz-meta{width:100%;order:0;font-size:.85em}
@@ -202,6 +207,39 @@ function render() {
       set.append(r);
     });
     root.append(set);
+  }
+
+  // view "delete per list": one row per list with category chips and "clear"
+  if (D.mode === 1) {
+    const body = el('div', 'mz-body');
+    D.lists.forEach((l) => {
+      const own = D.msgs.filter((m) => m.l === l.id);
+      const r = el('div', 'mz-crow' + (own.length ? '' : ' mz-empty'));
+      r.append(el('span', 'mz-cname', l.name), el('span', 'mz-cnt', own.length));
+      D.cats.forEach((c) => {
+        const mine = own.filter((m) => m.c === c.c);
+        if (!mine.length) return;
+        const chip = el('span', 'mz-chip');
+        chip.style.setProperty('--c', c.col);
+        chip.append(el('button', '', c.name + ' ' + mine.length));
+        if (D.del && mine.some((m) => m.rm)) {
+          const x = button('mz-x', '\u2715', D.L.delcat);
+          confirmed(x, () => act('RemoveCategory', { l: l.id, c: c.c }));
+          chip.append(x);
+        }
+        r.append(chip);
+      });
+      r.append(el('span', 'mz-sp'));
+      if (D.del && own.some((m) => m.rm)) {
+        const clr = button('mz-btn', D.L.clear);
+        confirmed(clr, () => act('RemoveAll', { l: l.id }));
+        r.append(clr);
+      }
+      body.append(r);
+    });
+    if (!D.lists.length) body.append(el('div', 'mz-none', D.L.none));
+    root.append(body);
+    return;
   }
 
   // messages

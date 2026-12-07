@@ -25,6 +25,21 @@
             ]
         },
         {
+            "type": "Select",
+            "name": "View",
+            "caption": "View",
+            "options": [
+                {
+                    "caption": "Messages",
+                    "value": 0
+                },
+                {
+                    "caption": "Delete per list (one row per list)",
+                    "value": 1
+                }
+            ]
+        },
+        {
             "type": "ValidationTextBox",
             "name": "CategoryFilter",
             "caption": "Show only these categories (numbers, e.g. \"1\" or \"1, 4\"; empty = all)"
