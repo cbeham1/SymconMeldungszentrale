@@ -51,6 +51,11 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mz-ok{flex:none;display:inline-flex;align-items:center;gap:.3em;font:600 .88em/1 inherit;font-family:inherit;letter-spacing:.05em;color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent);border:1px solid var(--fg);border-radius:5px;padding:.3em .75em;cursor:pointer;margin-left:auto}
 .mz-ok::before{content:"\2713";font-size:.95em}
 .mz-ok:hover{background:var(--fg);color:var(--card-color,#24272e)}
+/* OK in the colour of the status field [..] of the row */
+.mz-ok.mz-okc{--k:var(--c);font-weight:700;border-color:color-mix(in srgb,var(--k) 40%,transparent);background:color-mix(in srgb,var(--k) 30%,transparent);color:color-mix(in srgb,var(--k) 12%,var(--fg))}
+.mz-ok.mz-okc.mz-on{--k:var(--on);color:color-mix(in srgb,var(--on) 70%,var(--fg))}
+.mz-ok.mz-okc.mz-off{background:var(--offbg);color:var(--offfg);border-color:transparent}
+.mz-ok.mz-okc:hover{background:var(--k);color:#fff}
 .mz-hide{visibility:hidden}
 .mz-none{color:var(--sub);padding:1em .2em}
 /* compact design (like classic message boards): no toolbar, narrow rows, small OK buttons */
@@ -159,7 +164,9 @@ function row(m, i) {
     body.append(p);
   });
   r.append(body);
-  const ok = button('mz-ok', D.L.ok);
+  let kind = null;
+  m.lines.some((line) => line.some((seg) => { if (seg.k === 'p') { kind = seg.s; return true; } return false; }));
+  const ok = button('mz-ok mz-okc' + (kind ? ' mz-' + kind : ''), D.L.ok);
   if (!D.del || !m.rm) ok.classList.add('mz-hide');
   ok.onclick = () => { r.classList.add('mz-gone'); act('Remove', { l: m.l, n: m.n }); };
   r.append(ok);
