@@ -4,6 +4,9 @@ Meldungen aus Skripten sammeln und als Kachel in der Kachel-Visualisierung anzei
 dazu beliebig viele **Meldungsübersichten**, die mehrere Listen in einer Kachel zusammenfassen, und auf Wunsch eine
 **Lösch-Kachel**, die je Liste die Anzahl je Kategorie mit Löschknöpfen zeigt.
 
+Erstellt mit Hilfe von KI. Keinerlei Code von Skripten auf www.symcon.de übernommen. Geprüft durch KI (Claude).
+Grund-Idee von Pitti (www.wilkware.de)
+
 [English version](README.md)
 
 ![Meldungsliste, kompakte Darstellung](docs/list-compact.png)
