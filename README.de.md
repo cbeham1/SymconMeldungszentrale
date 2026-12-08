@@ -1,68 +1,196 @@
 # Meldungszentrale Visu
 
-Meldungen aus Skripten sammeln und als Kachel in der Kachel-Visualisierung anzeigen – je Thema eine **Meldungsliste**,
-dazu beliebig viele **Meldungsübersichten**, die mehrere Listen in einer Kachel zusammenfassen.
+Meldungen aus Skripten sammeln und als Kachel in der Kachel-Visualisierung anzeigen: je Thema eine **Meldungsliste**,
+dazu beliebig viele **Meldungsübersichten**, die mehrere Listen in einer Kachel zusammenfassen, und auf Wunsch eine
+**Lösch-Kachel**, die je Liste die Anzahl je Kategorie mit Löschknöpfen zeigt.
 
 [English version](README.md)
 
+![Meldungsliste, kompakte Darstellung](docs/list-compact.png)
+
+## Inhalt
+
+1. [Funktionen](#funktionen)
+2. [Ansichten](#ansichten)
+3. [Voraussetzungen und Installation](#voraussetzungen-und-installation)
+4. [Meldungsliste einrichten](#meldungsliste-einrichten)
+5. [Meldungsübersicht und Lösch-Kachel einrichten](#meldungsübersicht-und-lösch-kachel-einrichten)
+6. [Einheitlicher Meldungsaufbau](#einheitlicher-meldungsaufbau)
+7. [Kategorien und Farben](#kategorien-und-farben)
+8. [Anzeigedauer und automatisches Löschen](#anzeigedauer-und-automatisches-löschen)
+9. [Bedienung in der Kachel](#bedienung-in-der-kachel)
+10. [PHP-Befehle](#php-befehle)
+11. [Umstieg von einer skriptbasierten Meldungsanzeige](#umstieg-von-einer-skriptbasierten-meldungsanzeige)
+12. [Altes WebFront](#altes-webfront)
+13. [Versionen](#versionen)
+
 ## Funktionen
 
-- **Meldungsliste** (Instanz je Thema, z. B. „System“, „Energie“, „Zutritt“): nimmt Meldungen per `MZ_Add` / `MZ_AddEx` entgegen,
-  speichert sie in der Instanz und zeigt sie als Kachel.
-- **Meldungsübersicht**: fasst mehrere Meldungslisten in einer Kachel zusammen (gruppiert nach Liste oder gemischt nach Zeit).
-- **Kategorien frei einstellbar**: Nummer, Name und Farbe, beliebig viele. Voreingestellt: −1 Info (grau), 0 Ein/Aus (grün),
-  1 Fehler (rot), 2 Warnung (gelb), 3 Automatik (blau), 4 Alarm (orange).
-- **Bedienung in der Kachel**: OK je Meldung, alle Meldungen einer Kategorie löschen, Liste leeren, alle löschen
-  (auf Wunsch mit zweitem Klick zur Bestätigung), Filter nach Kategorie.
-- **Anzeigedauer in der Kachel** (Zahnrad; einzelne Kategorien können davon ausgenommen werden, z. B. Fehler): wie vom Skript, 1 h, 6 h, 12 h, 1 Tag, 3, 7 oder 30 Tage –
-  je Liste, gilt auch für vorhandene Meldungen. Es gilt die kürzere Frist (Skript oder Einstellung).
-- **Textaufbereitung**: `<b>` fett, `<br>` neue Zeile (Folgezeilen kleiner), `[TEXT]` als farbiges Statusfeld
-  (EIN/AN/ON grün, AUS/OFF grau, sonst Farbe der Kategorie). Beginnt der Text mit „TT.MM.JJJJ hh:mm:ss (12345)“,
-  werden Datum, Uhrzeit und Absender-ID in eigene Spalten übernommen.
-- **Design**: automatisch (folgt der Visualisierung), dunkel oder hell; passt sich der Kachelbreite an.
-- **Altes WebFront (optional)**: HTML-Box-Variable mit OK-Knöpfen über einen eigenen WebHook je Instanz (mit Schlüssel).
-- Ablauf über einen einzigen Timer je Liste – keine Ereignisse je Meldung.
+- **Meldungsliste** (Instanz je Thema, z. B. System, Energie, Zutritt, Beleuchtung): nimmt Meldungen per PHP entgegen,
+  speichert sie in der Instanz und zeigt sie als Kachel. Ein Timer je Liste löscht abgelaufene Meldungen – keine
+  Ereignisse je Meldung.
+- **Meldungsübersicht**: fasst mehrere Listen in einer Kachel zusammen, gruppiert nach Liste oder gemischt nach Zeit,
+  optional gefiltert nach Kategorien (z. B. nur Fehler) und begrenzt auf die neuesten *N* Meldungen je Liste.
+- **Lösch-Kachel** (Ansicht der Meldungsübersicht): je Liste eine Zeile mit Anzahl je Kategorie, Löschen je Kategorie,
+  „Leeren“ je Liste und „Alle löschen“.
+- **Einheitlicher Aufbau** jeder Meldung: `Datum | Uhrzeit | Absender-ID | Titel | Beschreibung`.
+- **Kategorien frei einstellbar** (Nummer, Name, Farbe, beliebig viele). Statusfelder in eckigen Klammern `[EIN]`,
+  `[AUS]`, `[ALARM]` … werden farbig hervorgehoben, der OK-Knopf übernimmt die Farbe des Statusfelds.
+- **Anzeigedauer** bis zum automatischen Löschen in der Kachel einstellbar (1 h bis 30 Tage), einzelne Kategorien
+  (z. B. Fehler) lassen sich davon ausnehmen.
+- **Design**: automatisch (folgt der Visualisierung), dunkel oder hell; normale oder kompakte Darstellung; passt sich
+  schmalen Kacheln an.
+- **Umstieg** von einer skriptbasierten Meldungsanzeige mit Übernahme der Meldungen samt Nummern und optionaler
+  Weiterleitung – bestehende Skripte müssen nicht geändert werden.
+- Optional **HTML-Box für das alte WebFront**.
 
-## Voraussetzungen
+## Ansichten
+
+**Meldungsliste – normale Darstellung** mit Kategorie-Chips (Filter, ✕ = Kategorie löschen), „Alle löschen“ und Zahnrad:
+
+![Meldungsliste normal](docs/list-standard.png)
+
+**Meldungsliste – kompakte Darstellung** (enge Zeilen, ohne Leiste, Zeilen abwechselnd hinterlegt):
+
+![Meldungsliste kompakt](docs/list-compact.png)
+
+**Helles Design:**
+
+![Meldungsliste hell](docs/list-light.png)
+
+**Meldungsübersicht** über mehrere Listen, hier gefiltert auf Fehler (rot) und höchstens 2 Meldungen je Liste:
+
+![Meldungsübersicht](docs/overview-errors.png)
+
+**Lösch-Kachel** (Meldungsübersicht in der Ansicht „Löschen je Liste“):
+
+![Lösch-Kachel](docs/delete-view.png)
+
+**Anzeigedauer** (Zahnrad) – je Liste wählbar:
+
+![Anzeigedauer](docs/settings.png)
+
+## Voraussetzungen und Installation
 
 - Symcon ab Version 8.2
+- Im Module Store nach „Meldungszentrale Visu“ suchen und installieren.
 
-## Einrichtung
+## Meldungsliste einrichten
 
-1. Im Module Store „Meldungszentrale Visu“ installieren.
-2. Je Thema eine Instanz **Meldungsliste** anlegen, Kategorien nach Bedarf anpassen.
-3. Optional eine Instanz **Meldungsübersicht** anlegen und die Listen auswählen.
-4. Die Instanzen in die Kachel-Visualisierung ziehen.
+1. Instanz **Meldungsliste** anlegen (je Thema eine).
+2. Einstellungen anpassen:
+
+| Einstellung | Bedeutung | Standard |
+|---|---|---|
+| Name in Übersichten | Anzeigename der Liste in Übersicht und Lösch-Kachel (leer = Instanzname) | leer |
+| Kategorien | Nummer, Name, Farbe, „Behalten (ohne Anzeigedauer)“ – siehe [Kategorien](#kategorien-und-farben) | 6 Kategorien |
+| Maximale Anzahl Meldungen | darüber entfallen die ältesten | 100 |
+| Neueste Meldungen oben | Sortierung | ein |
+| Datum / Absender-ID anzeigen | Spalten ein-/ausblenden | ein |
+| Datum, Uhrzeit und Absender-ID vom Textanfang übernehmen | `TT.MM.JJJJ hh:mm:ss (12345)` am Textanfang wird zu eigenen Spalten | ein |
+| [TEXT] als Statusfeld anzeigen | eckige Klammern werden zu farbigen Feldern | ein |
+| Kompakte Darstellung | enge Zeilen, ohne Leiste (Anzeigedauer dann über die Lösch-Kachel) | aus |
+| Schriftgröße / Design | 9–24 px; automatisch, dunkel, hell | 13 px / automatisch |
+| Bestätigen und Löschen erlauben | OK-Knöpfe und Löschfunktionen in der Kachel | ein |
+| Zweiter Klick zum Löschen | „Sicher?“ vor dem Löschen mehrerer Meldungen | ein |
+| Altes WebFront | HTML-Box-Variable mit OK-Knöpfen über WebHook | aus |
+
+3. Die Instanz in die Kachel-Visualisierung ziehen.
+
+Unter „Aktionen“ gibt es eine Testmeldung und „Alle Meldungen löschen“.
+
+## Meldungsübersicht und Lösch-Kachel einrichten
+
+1. Instanz **Meldungsübersicht** anlegen und unter „Meldungslisten“ die gewünschten Listen auswählen (Reihenfolge = Anzeigereihenfolge).
+2. Einstellungen:
+
+| Einstellung | Bedeutung | Standard |
+|---|---|---|
+| Ansicht | **Meldungen** oder **Löschen je Liste** (Lösch-Kachel) | Meldungen |
+| Nur diese Kategorien anzeigen | z. B. `1` oder `1, 4`; leer = alle. „Alle löschen“ wirkt dann nur auf diese Kategorien | leer |
+| Höchstens so viele Meldungen je Liste | die neuesten; 0 = alle. Der Gruppenkopf zeigt dann z. B. „2 / 8“ | 0 |
+| Nach Liste gruppieren | sonst gemischt nach Zeit | ein |
+| Listenname bei jeder Meldung | ohne Gruppierung | ein |
+| übrige Einstellungen | wie bei der Meldungsliste | |
+
+Für eine Lösch-Kachel einfach eine zweite Meldungsübersicht mit der Ansicht „Löschen je Liste“ anlegen.
+
+## Einheitlicher Meldungsaufbau
+
+Jede Meldung erscheint als
+
+```
+Datum | Uhrzeit | Absender-ID | Titel | Beschreibung
+```
+
+- **Datum/Uhrzeit**: Zeitpunkt des Eintrags.
+- **Absender-ID**: Parameter `$SenderID`, z. B. `$_IPS['SELF']`.
+- **Titel** (fett) und **Beschreibung**: bei `MZ_AddMessage` getrennt übergeben.
+- Texte aus `MZ_Add`/`MZ_AddEx` werden automatisch zerlegt: ein `TT.MM.JJJJ hh:mm:ss (12345)` am Anfang wird zu Datum,
+  Uhrzeit und Absender, der **fette Anfang** (oder ein kurzer Text vor dem ersten `[STATUS]`) wird zum Titel.
+- Formatierungen in der Beschreibung: `<b>` fett, `<br>` neue Zeile (Folgezeilen kleiner), `[TEXT]` Statusfeld.
+  Andere HTML-Tags werden entfernt.
+
+## Kategorien und Farben
+
+Das Skript übergibt eine Kategorienummer; Name und Farbe stehen in der Liste der Meldungsliste. Voreinstellung:
+
+| Nr. | Name | Farbe |
+|---|---|---|
+| −1 | Info | grau |
+| 0 | Ein/Aus | grün |
+| 1 | Fehler | rot |
+| 2 | Warnung | gelb |
+| 3 | Automatik | blau |
+| 4 | Alarm | orange |
+
+Statusfelder `[…]` und OK-Knopf: `EIN/AN/ON/AKTIV/OK` grün, `AUS/OFF/INAKTIV` grau, alles andere in der Farbe der
+Kategorie. Mit **„Behalten (ohne Anzeigedauer)“** wird eine Kategorie nie automatisch gelöscht (z. B. Fehler bleiben,
+bis jemand OK drückt).
+
+## Anzeigedauer und automatisches Löschen
+
+- Das Skript kann eine Ablaufzeit mitgeben (`$Expires`: Sekunden ab jetzt oder Unix-Zeitstempel; 0 = kein Ablauf;
+  eine bereits vergangene Zeit gilt als „kein Ablauf“).
+- Zusätzlich lässt sich je Liste eine **Anzeigedauer** einstellen (Zahnrad in der Kachel oder `MZ_SetDisplayDuration`):
+  Skript, 1 h, 6 h, 12 h, 1 Tag, 3, 7 oder 30 Tage. Es gilt die **kürzere** Frist; die Einstellung wirkt sofort, auch
+  auf vorhandene Meldungen.
+- Kategorien mit „Behalten“ sind von der Anzeigedauer ausgenommen (die Ablaufzeit des Skripts gilt weiter).
+
+## Bedienung in der Kachel
+
+- **OK** je Meldung: Meldung löschen (nur Meldungen, die das Skript als bestätigbar angelegt hat).
+- **Kategorie-Chip** anklicken: nur diese Kategorie anzeigen; **✕** im Chip: alle Meldungen dieser Kategorie löschen.
+- **Leeren** (Übersicht/Lösch-Kachel): alle Meldungen einer Liste löschen; **Alle löschen**: alle Listen der Kachel.
+- **Zahnrad**: Anzeigedauer je Liste.
+- Löschen mehrerer Meldungen braucht einen zweiten Klick („Sicher?“), sofern eingestellt.
+- Meldungen ohne OK-Knopf (`$Removable = false`) löscht nur das Skript oder der Ablauf.
 
 ## PHP-Befehle
 
 | Befehl | Beschreibung |
 |---|---|
-| `int MZ_Add(int $ID, string $Text, int $Category)` | Meldung ohne Ablauf, mit OK. Liefert die Meldungsnummer. |
-| `int MZ_AddEx(int $ID, string $Text, int $Category, int $Expires, bool $Removable, int $SenderID)` | `$Expires`: 0 = kein Ablauf, Sekunden ab jetzt (< 10 Jahre) oder Unix-Zeitstempel. `$Removable = false`: kein OK-Knopf. `$SenderID`: in der Absenderspalte (0 = keine/aus dem Text). |
-| `int MZ_AddMessage(int $ID, string $Title, string $Description, int $Category, int $Expires, bool $Removable, int $SenderID)` | Meldung im einheitlichen Aufbau (siehe unten). |
+| `int MZ_AddMessage(int $ID, string $Title, string $Description, int $Category, int $Expires, bool $Removable, int $SenderID)` | Meldung im einheitlichen Aufbau. Liefert die Meldungsnummer. |
+| `int MZ_Add(int $ID, string $Text, int $Category)` | Meldung ohne Ablauf, mit OK. |
+| `int MZ_AddEx(int $ID, string $Text, int $Category, int $Expires, bool $Removable, int $SenderID)` | Meldung mit allen Angaben (Text wird automatisch zerlegt). |
 | `bool MZ_Remove(int $ID, int $Number)` | Eine Meldung löschen. |
 | `int MZ_RemoveCategory(int $ID, int $Category)` | Alle Meldungen einer Kategorie löschen. |
 | `int MZ_RemoveAll(int $ID)` | Alle Meldungen löschen. |
 | `void MZ_SetDisplayDuration(int $ID, int $Seconds)` / `int MZ_GetDisplayDuration(int $ID)` | Anzeigedauer (0 = wie vom Skript). |
-| `string MZ_ExportMessages(int $ID)` | Alle Meldungen als JSON. |
-| `int MZ_ImportMessages(int $ID, string $Messages)` | Meldungen aus JSON übernehmen (Felder `text`, `timestamp`, `expires`, `removable`, `category`/`type`, `number`; Meldungsnummern bleiben erhalten). |
+| `string MZ_ExportMessages(int $ID)` | Alle Meldungen als JSON (`n`, `ts`, `text`, `cat`, `exp`, `rm`, `sid`, `ti`). |
+| `int MZ_ImportMessages(int $ID, string $Messages)` | Meldungen aus JSON übernehmen (Nummern bleiben erhalten). |
 | `void MZU_Update(int $ID)` | Übersicht neu zeichnen. |
 
-Beispiel:
+Beispiele:
 
 ```php
-$nr = MZ_AddEx(12345, '<b>Waschmaschine</b> fertig [AUS]', 0, 3600, true, $_IPS['SELF']);
-```
-
-Aktionen in der Kachel löschen nur bestätigbare Meldungen; `MZ_Remove…` aus Skripten löscht auch Meldungen ohne OK-Knopf.
-
-## Einheitlicher Meldungsaufbau
-
-Jede Meldung erscheint als `<Datum> <Uhrzeit> <Absender-ID> <Titel> <Beschreibung>`. Datum und Uhrzeit sind der Zeitpunkt des Eintrags, die Absender-ID ist `$SenderID` (z. B. `$_IPS['SELF']`). Mit `MZ_AddMessage` werden Titel und Beschreibung getrennt übergeben. Texte aus `MZ_Add`/`MZ_AddEx` werden automatisch zerlegt: ein `TT.MM.JJJJ hh:mm:ss (12345)` am Anfang wird zu Datum, Uhrzeit und Absender, der fette Anfang (oder ein kurzer Text vor dem ersten `[STATUS]`) wird zum Titel.
-
-```php
+// Waschmaschine fertig: grün, 1 Stunde sichtbar, mit OK
 MZ_AddMessage(12345, 'Waschmaschine', 'Programm fertig [AUS]', 0, 3600, true, $_IPS['SELF']);
+
+// Fehler ohne Ablauf; Nummer merken und später gezielt löschen
+$nr = MZ_AddMessage(12345, 'Wasserleckage', 'Keller [ALARM]<br>Sensor 3 meldet Wasser', 1, 0, true, $_IPS['SELF']);
+// …
+MZ_Remove(12345, $nr);
 ```
 
 ## Umstieg von einer skriptbasierten Meldungsanzeige
@@ -70,10 +198,23 @@ MZ_AddMessage(12345, 'Waschmaschine', 'Programm fertig [AUS]', 0, 3600, true, $_
 Im Konfigurationsformular der Meldungsliste („Umstieg von einer skriptbasierten Meldungsanzeige“):
 
 1. Bisheriges Meldungsskript wählen.
-2. **Meldungen übernehmen** – übernimmt die unter dem Skript gespeicherten Meldungen (JSON mit `text`, `timestamp`, `expires`, `removable`, `type`) samt Nummern; Skripte, die sich eine Nummer gemerkt haben, können ihre Meldung weiter löschen.
-3. **Skript als Weiterleitung umschreiben** (optional, nach Bestätigung) – das Skript wird durch eine kurze Weiterleitung an die Liste ersetzt. Alle bestehenden Aufrufe `IPS_RunScriptWaitEx(<Skript>, ['action' => 'add' | 'remove' | 'removeAll' | 'removeType', …])` funktionieren weiter, ohne dass andere Skripte geändert werden. **Bisherigen Inhalt wiederherstellen** macht das rückgängig.
+2. **Meldungen übernehmen** – übernimmt die unter dem Skript gespeicherten Meldungen (JSON mit `text`, `timestamp`,
+   `expires`, `removable`, `type`) samt Nummern; Skripte, die sich eine Nummer gemerkt haben, können ihre Meldung weiter löschen.
+3. **Skript als Weiterleitung umschreiben** (optional, nach Bestätigung) – das Skript wird durch eine kurze Weiterleitung
+   an die Liste ersetzt. Alle bestehenden Aufrufe `IPS_RunScriptWaitEx(<Skript>, ['action' => 'add' | 'remove' |
+   'removeAll' | 'removeType', …])` funktionieren weiter. **Bisherigen Inhalt wiederherstellen** macht das rückgängig.
 
-Später können die Aufrufe nach und nach auf `MZ_AddMessage`/`MZ_AddEx` umgestellt und das Weiterleitungsskript gelöscht werden.
+Später können die Aufrufe nach und nach auf `MZ_AddMessage` umgestellt und das Weiterleitungsskript gelöscht werden.
+
+## Altes WebFront
+
+Mit „HTML-Box-Variable für das alte WebFront anlegen“ legt die Instanz eine Variable *Meldungen (WebFront)* an.
+Die OK- und Löschknöpfe darin rufen einen eigenen WebHook je Instanz auf (`/hook/messagecenter-<ID>`, mit Schlüssel).
+
+## Versionen
+
+- **1.0** – erste Version: Meldungsliste, Meldungsübersicht (inkl. Lösch-Kachel), einheitlicher Meldungsaufbau,
+  Kategorien, Anzeigedauer, kompakte Darstellung, Umstiegs-Assistent, altes WebFront.
 
 ## Lizenz
 
