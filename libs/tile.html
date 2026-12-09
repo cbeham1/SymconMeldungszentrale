@@ -44,12 +44,13 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mz-row.mz-alt{background:color-mix(in srgb,var(--fg) 7%,transparent)}
 .mz-meta{display:flex;gap:.5em;flex:none;white-space:nowrap;color:var(--sub)}
 .mz-d{width:5.6em}.mz-t{width:4.4em}.mz-s{width:2.9em;font-weight:700;color:var(--fg)}
-.mz-x1{flex:1;min-width:0;overflow-wrap:anywhere}
-/* uniform structure: title column */
-.mz-ti{flex:0 0 13em;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.mz-x1{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}
+/* uniform structure: title column; title + description wrap below each other if the tile is narrow */
+.mz-main{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:.15em .6em}
+.mz-ti{flex:0 1 13em;min-width:0;font-weight:700;overflow-wrap:anywhere}
 .mz-l2{color:var(--sub);font-size:.92em;margin-top:.15em}
 .mz-tag{color:var(--sub);font-size:.85em;margin-left:.4em;white-space:nowrap}
-.mz-p{--k:var(--c);display:inline-block;font-weight:700;font-size:.92em;line-height:1.35;letter-spacing:.02em;white-space:nowrap;padding:0 .5em;margin:0 .15em;border-radius:5px;border:1px solid color-mix(in srgb,var(--k) 40%,transparent);background:color-mix(in srgb,var(--k) 30%,transparent);color:color-mix(in srgb,var(--k) 12%,var(--fg))}
+.mz-p{--k:var(--c);display:inline-block;font-weight:700;font-size:.92em;line-height:1.35;letter-spacing:.02em;white-space:normal;max-width:100%;overflow-wrap:anywhere;padding:0 .5em;margin:0 .15em;border-radius:5px;border:1px solid color-mix(in srgb,var(--k) 40%,transparent);background:color-mix(in srgb,var(--k) 30%,transparent);color:color-mix(in srgb,var(--k) 12%,var(--fg))}
 .mz-p.mz-on{--k:var(--on)}
 .mz-p.mz-off{--k:var(--off)}
 .mz-ok{flex:none;display:inline-flex;align-items:center;gap:.3em;font:600 .88em/1 inherit;font-family:inherit;letter-spacing:.05em;color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent);border:1px solid var(--fg);border-radius:5px;padding:.3em .75em;cursor:pointer;margin-left:auto}
@@ -84,8 +85,7 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
   .mz-row{flex-wrap:wrap;row-gap:.1em}
   .mz-meta{width:100%;order:0;font-size:.85em}
   .mz-d,.mz-t,.mz-s{width:auto}
-  .mz-ti{order:1;flex:0 0 100%}
-  .mz-x1{order:1;flex-basis:0}
+  .mz-main{order:1}
   .mz-ok{order:2}
 }
 </style>
@@ -159,7 +159,8 @@ function row(m, i) {
   meta.append(el('span', 'mz-t', m.t));
   if (D.sender) meta.append(el('span', 'mz-s', m.s > 0 ? m.s : ''));
   r.append(meta);
-  r.append(el('span', 'mz-ti', m.ti || ''));
+  const main = el('div', 'mz-main');
+  main.append(el('span', 'mz-ti', m.ti || ''));
   const body = el('div', 'mz-x1');
   if (m.lines.length === 0) m.lines = [[]];
   m.lines.forEach((line, i) => {
@@ -172,7 +173,8 @@ function row(m, i) {
     if (i === 0 && D.ov && !D.group && D.lname) p.append(el('span', 'mz-tag', '· ' + m.ln));
     body.append(p);
   });
-  r.append(body);
+  main.append(body);
+  r.append(main);
   let kind = null;
   m.lines.some((line) => line.some((seg) => { if (seg.k === 'p') { kind = seg.s; return true; } return false; }));
   const ok = button('mz-ok mz-okc' + (kind ? ' mz-' + kind : ''), D.L.ok);
