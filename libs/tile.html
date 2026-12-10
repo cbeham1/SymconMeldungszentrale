@@ -75,9 +75,11 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mzc .mz-body{padding-right:8px}
 .mzc .mz-set{margin-bottom:.5em}
 /* option "subtle date, time and sender ID": small, faded column, time without seconds, date without year, full time stamp as tooltip */
-.mzq .mz-meta{gap:.45em;opacity:.7;font-size:.78em;padding-top:.22em}
+.mzq .mz-meta{gap:.45em;opacity:.8;font-size:.86em;padding-top:.12em}
 .mzq .mz-d{width:3.3em}.mzq .mz-d.mz-yr{width:4.6em}.mzq .mz-t{width:2.9em}.mzq .mz-s{width:2.8em;font-weight:400;color:inherit}
-.mzc.mzq .mz-row{box-shadow:inset 3px 0 0 var(--c);border-radius:0;padding-left:.8em}
+/* stripe as a real border (same width in every row, an inset shadow is rounded differently depending on the row height), fine gap between rows */
+.mzq .mz-row{box-shadow:none;border-left:3px solid var(--c);padding-left:calc(1em - 3px);margin-bottom:2px}
+.mzc.mzq .mz-row{border-radius:0;padding-left:calc(.8em - 3px)}
 .mzc.mzq .mz-meta{color:var(--sub)}
 .mzc.mzq .mz-s{width:2.8em}
 
