@@ -39,6 +39,7 @@
             "Show only these categories (numbers, e.g. \"1\" or \"1, 4\"; empty = all)": "Nur diese Kategorien anzeigen (Nummern, z. B. „1“ oder „1, 4“; leer = alle)",
             "Show only this category": "Nur diese Kategorie anzeigen",
             "Show sender ID": "Absender-ID anzeigen",
+            "Subtle display of date, time and script ID": "Dezente Darstellung für Datum, Uhrzeit und Skript-ID",
             "Shows the messages of several message lists in one tile. Drag the instance into the tile visualization.": "Zeigt die Meldungen mehrerer Meldungslisten in einer Kachel. Die Instanz in die Kachel-Visualisierung ziehen.",
             "Sure?": "Sicher?",
             "The display duration before automatic deletion is set per list in the tile (gear button).": "Die Anzeigedauer bis zum automatischen Löschen wird je Liste in der Kachel eingestellt (Zahnrad).",

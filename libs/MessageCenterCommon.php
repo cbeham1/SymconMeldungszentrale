@@ -315,6 +315,7 @@ trait MessageCenterCommon
             'font'   => max(9, min(24, $this->ReadPropertyInteger('FontSize'))),
             'date'   => $this->ReadPropertyBoolean('ShowDate'),
             'sender' => $this->ReadPropertyBoolean('ShowSender'),
+            'subtle' => $this->ReadPropertyBoolean('SubtleMeta'),
             'del'    => $this->ReadPropertyBoolean('AllowDelete'),
             'confirm'=> $this->ReadPropertyBoolean('ConfirmDelete'),
             'lists'  => $listInfo,

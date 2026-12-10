@@ -100,6 +100,11 @@
                 },
                 {
                     "type": "CheckBox",
+                    "name": "SubtleMeta",
+                    "caption": "Subtle display of date, time and script ID"
+                },
+                {
+                    "type": "CheckBox",
                     "name": "ParseLeading",
                     "caption": "Take date, time and sender ID from the beginning of the text (\"dd.mm.yyyy hh:mm:ss (12345) …\")"
                 },

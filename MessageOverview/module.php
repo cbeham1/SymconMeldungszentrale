@@ -27,6 +27,7 @@ class MessageOverview extends IPSModuleStrict
         $this->RegisterPropertyBoolean('NewestFirst', true);
         $this->RegisterPropertyBoolean('ShowDate', true);
         $this->RegisterPropertyBoolean('ShowSender', true);
+        $this->RegisterPropertyBoolean('SubtleMeta', true);
         $this->RegisterPropertyBoolean('AllowDelete', true);
         $this->RegisterPropertyBoolean('ConfirmDelete', true);
         $this->RegisterPropertyInteger('FontSize', 13);

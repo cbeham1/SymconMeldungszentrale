@@ -81,6 +81,11 @@
                     "caption": "Show sender ID"
                 },
                 {
+                    "type": "CheckBox",
+                    "name": "SubtleMeta",
+                    "caption": "Subtle display of date, time and script ID"
+                },
+                {
                     "type": "NumberSpinner",
                     "name": "FontSize",
                     "caption": "Font size",

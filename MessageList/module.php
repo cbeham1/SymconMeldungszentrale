@@ -25,6 +25,7 @@ class MessageList extends IPSModuleStrict
         $this->RegisterPropertyBoolean('NewestFirst', true);
         $this->RegisterPropertyBoolean('ShowDate', true);
         $this->RegisterPropertyBoolean('ShowSender', true);
+        $this->RegisterPropertyBoolean('SubtleMeta', true);
         $this->RegisterPropertyBoolean('ParseLeading', true);
         $this->RegisterPropertyBoolean('HighlightStatus', true);
         $this->RegisterPropertyBoolean('AllowDelete', true);

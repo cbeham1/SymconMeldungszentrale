@@ -85,6 +85,7 @@ number per category of every list with delete buttons.
 | Maximum number of messages | the oldest are dropped beyond | 100 |
 | Newest messages on top | sort order | on |
 | Show date / sender ID | show or hide columns | on |
+| Subtle display of date, time and script ID | date, time and sender ID small and faded, time without seconds, date without year (current year), full time stamp as tooltip; colour stripe also in the compact design | on |
 | Take date, time and sender ID from the beginning of the text | `dd.mm.yyyy hh:mm:ss (12345)` at the beginning becomes own columns | on |
 | Show [TEXT] as status field | square brackets become coloured fields | on |
 | Compact design | narrow rows, no toolbar (display duration then via the delete tile) | off |

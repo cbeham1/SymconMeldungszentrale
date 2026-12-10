@@ -90,6 +90,7 @@ Grund-Idee von Pitti (www.wilkware.de)
 | Maximale Anzahl Meldungen | darüber entfallen die ältesten | 100 |
 | Neueste Meldungen oben | Sortierung | ein |
 | Datum / Absender-ID anzeigen | Spalten ein-/ausblenden | ein |
+| Dezente Darstellung für Datum, Uhrzeit und Skript-ID | Datum, Uhrzeit und Absender-ID klein und blass, Uhrzeit ohne Sekunden, Datum ohne Jahr (laufendes Jahr), voller Zeitstempel als Tooltip; Farbstrich auch im kompakten Design | ein |
 | Datum, Uhrzeit und Absender-ID vom Textanfang übernehmen | `TT.MM.JJJJ hh:mm:ss (12345)` am Textanfang wird zu eigenen Spalten | ein |
 | [TEXT] als Statusfeld anzeigen | eckige Klammern werden zu farbigen Feldern | ein |
 | Kompakte Darstellung | enge Zeilen, ohne Leiste (Anzeigedauer dann über die Lösch-Kachel) | aus |
