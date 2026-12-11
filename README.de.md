@@ -39,7 +39,7 @@ Grund-Idee von Pitti (www.wilkware.de)
 - **Einheitlicher Aufbau** jeder Meldung: `Datum | Uhrzeit | Absender-ID | Titel | Beschreibung`.
 - **Kategorien frei einstellbar** (Nummer, Name, Farbe, beliebig viele). Statusfelder in eckigen Klammern `[EIN]`,
   `[AUS]`, `[ALARM]` … werden farbig hervorgehoben, der OK-Knopf übernimmt die Farbe des Statusfelds.
-- **Anzeigedauer** bis zum automatischen Löschen in der Kachel einstellbar (1 h bis 30 Tage), einzelne Kategorien
+- **Anzeigedauer** bis zum automatischen Löschen in der Kachel einstellbar (1 h bis 180 Tage), einzelne Kategorien
   (z. B. Fehler) lassen sich davon ausnehmen.
 - **Design**: automatisch (folgt der Visualisierung), dunkel oder hell; normale oder kompakte Darstellung; passt sich
   schmalen Kacheln an.
@@ -157,7 +157,7 @@ bis jemand OK drückt).
 - Das Skript kann eine Ablaufzeit mitgeben (`$Expires`: Sekunden ab jetzt oder Unix-Zeitstempel; 0 = kein Ablauf;
   eine bereits vergangene Zeit gilt als „kein Ablauf“).
 - Zusätzlich lässt sich je Liste eine **Anzeigedauer** einstellen (Zahnrad in der Kachel oder `MZ_SetDisplayDuration`):
-  Skript, 1 h, 6 h, 12 h, 1 Tag, 3, 7 oder 30 Tage. Es gilt die **kürzere** Frist; die Einstellung wirkt sofort, auch
+  Skript, 1 h, 6 h, 12 h, 1 Tag, 3, 7, 30, 90 oder 180 Tage. Es gilt die **kürzere** Frist; die Einstellung wirkt sofort, auch
   auf vorhandene Meldungen.
 - Kategorien mit „Behalten“ sind von der Anzeigedauer ausgenommen (die Ablaufzeit des Skripts gilt weiter).
 
@@ -230,6 +230,7 @@ Die OK- und Löschknöpfe darin rufen einen eigenen WebHook je Instanz auf (`/ho
 - **1.0** – erste Version: Meldungsliste, Meldungsübersicht (inkl. Lösch-Kachel), einheitlicher Meldungsaufbau,
   Kategorien, Anzeigedauer, kompakte Darstellung, Umstiegs-Assistent, altes WebFront.
 - **1.2** – Meldungsübersicht: angezeigte Kategorien in der Kachel über das Zahnrad wählbar.
+- **1.2.1** – Anzeigedauer zusätzlich 90 und 180 Tage.
 
 ## Spenden
 

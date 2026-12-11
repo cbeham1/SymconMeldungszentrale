@@ -11,7 +11,7 @@ trait MessageCenterCommon
     /** Display durations offered in the tile (seconds, 0 = as set by the script). */
     protected function DurationOptions(): array
     {
-        return [0, 3600, 21600, 43200, 86400, 259200, 604800, 2592000];
+        return [0, 3600, 21600, 43200, 86400, 259200, 604800, 2592000, 7776000, 15552000];
     }
 
     protected static function DefaultCategories(): array

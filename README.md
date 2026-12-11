@@ -35,7 +35,7 @@ number per category of every list with delete buttons.
 - **Uniform structure** of every message: `date | time | sender ID | title | description`.
 - **Freely configurable categories** (number, name, colour, as many as needed). Status fields in square brackets
   `[ON]`, `[OFF]`, `[ALARM]` … are highlighted in colour, the OK button takes the colour of the status field.
-- **Display duration** until automatic deletion adjustable in the tile (1 h to 30 days); single categories (e.g. errors)
+- **Display duration** until automatic deletion adjustable in the tile (1 h to 180 days); single categories (e.g. errors)
   can be exempted.
 - **Design**: automatic (follows the visualization), dark or light; normal or compact; adapts to narrow tiles.
 - **Switching** from a script based message board: messages are taken over including their numbers, an optional
@@ -152,7 +152,7 @@ until someone presses OK).
 - The script can pass an expiry (`$Expires`: seconds from now or Unix timestamp; 0 = no expiry; a time already past
   means no expiry).
 - In addition a **display duration** can be set per list (gear button in the tile or `MZ_SetDisplayDuration`):
-  script, 1 h, 6 h, 12 h, 1 day, 3, 7 or 30 days. The **shorter** period wins; the setting applies at once, also to
+  script, 1 h, 6 h, 12 h, 1 day, 3, 7, 30, 90 or 180 days. The **shorter** period wins; the setting applies at once, also to
   existing messages.
 - Categories with "keep" are exempt from the display duration (the script's expiry still applies).
 
@@ -224,6 +224,7 @@ and delete buttons call an own WebHook per instance (`/hook/messagecenter-<ID>`,
 - **1.0** – first release: message list, message overview (including delete tile), uniform message structure,
   categories, display duration, compact design, switching assistant, legacy WebFront.
 - **1.2** – message overview: categories shown can be selected in the tile via the gear button.
+- **1.2.1** – display duration additionally 90 and 180 days.
 
 ## Donation
 
