@@ -30,7 +30,12 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mz-set b{font-weight:600;font-size:1.05em;margin-bottom:.2em}
 .mz-set .mz-btn{font-size:.95em;padding:.3em .95em;min-width:3.4em}
 .mz-srow{display:flex;flex-wrap:wrap;align-items:center;gap:.5em}
-.mz-srow span{min-width:12em;color:var(--fg)}
+.mz-srow>span:not(.mz-chip){min-width:12em;color:var(--fg)}
+/* category selection (overview, gear button): unselected categories faded */
+.mz-set .mz-chip{font-size:.95em}
+.mz-set .mz-chip button{padding:.3em .8em}
+.mz-chip.mz-unsel{opacity:.45;background:none}
+.mz-chip.mz-unsel:hover{opacity:.8}
 .mz-body{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding-right:12px;scrollbar-gutter:stable}
 .mz-body::-webkit-scrollbar{width:6px}.mz-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 .mz-grp{display:flex;align-items:center;gap:.5em;margin:.9em 0 .3em;padding-left:.2em;font-weight:600;color:var(--sub);font-size:.9em}
@@ -253,6 +258,33 @@ function render() {
   // settings: display duration per list
   if (showSettings) {
     const set = el('div', 'mz-set');
+    // overview: categories shown (stored in the instance, empty selection = all)
+    if (D.ov && Array.isArray(D.allcats) && D.allcats.length) {
+      set.append(el('b', '', D.L.cats));
+      const r = el('div', 'mz-srow');
+      const sel = Array.isArray(D.catsel) ? D.catsel : [];
+      const all = !sel.length;
+      const send = (cs) => { D.catsel = cs; act('Categories', { cs: cs }); render(); };
+      D.allcats.forEach((c) => {
+        const on = all || sel.includes(c.c);
+        const chip = el('span', 'mz-chip' + (on ? ' mz-sel' : ' mz-unsel'));
+        chip.style.setProperty('--c', c.col);
+        const b = button('', c.name + ' ' + c.n, on ? D.L.cathide : D.L.catshow);
+        b.onclick = () => {
+          let cs = all ? D.allcats.map((x) => x.c) : sel.slice();
+          cs = on ? cs.filter((x) => x !== c.c) : cs.concat([c.c]);
+          if (!cs.length) return; // at least one category stays visible
+          if (D.allcats.every((x) => cs.includes(x.c))) cs = [];
+          send(cs);
+        };
+        chip.append(b);
+        r.append(chip);
+      });
+      const ab = button('mz-btn' + (all ? ' mz-on' : ''), D.L.allcats);
+      ab.onclick = () => send([]);
+      r.append(ab);
+      set.append(r);
+    }
     set.append(el('b', '', D.L.duration));
     D.lists.forEach((l) => {
       const r = el('div', 'mz-srow');

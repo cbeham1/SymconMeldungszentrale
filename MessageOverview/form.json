@@ -42,7 +42,7 @@
         {
             "type": "ValidationTextBox",
             "name": "CategoryFilter",
-            "caption": "Show only these categories (numbers, e.g. \"1\" or \"1, 4\"; empty = all)"
+            "caption": "Show only these categories (numbers, e.g. \"1\" or \"1, 4\"; empty = all; also in the tile via the gear button)"
         },
         {
             "type": "ExpansionPanel",

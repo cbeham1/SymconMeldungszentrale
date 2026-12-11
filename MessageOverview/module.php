@@ -102,6 +102,10 @@ class MessageOverview extends IPSModuleStrict
 
     public function RequestAction(string $Ident, mixed $Value): void
     {
+        if ($Ident === 'Categories') {
+            $this->SetCategorySelection($Value);
+            return;
+        }
         $this->HandleAction($Ident, $this->ActionParameters($Value));
     }
 
@@ -139,6 +143,32 @@ class MessageOverview extends IPSModuleStrict
             }
             IPS_RequestAction($listID, $action, (string) json_encode($p));
         }
+    }
+
+    /**
+     * Categories selected in the tile (gear button): {"cs": [1, 4]}, empty list = all.
+     * Stored in the property CategoryFilter, so console and tile always show the same setting.
+     */
+    private function SetCategorySelection(mixed $value): void
+    {
+        if (is_string($value)) {
+            $value = json_decode($value, true);
+        }
+        $selection = [];
+        foreach (is_array($value) && is_array($value['cs'] ?? null) ? $value['cs'] : [] as $category) {
+            if (is_numeric($category)) {
+                $selection[] = (int) $category;
+            }
+        }
+        $selection = array_values(array_unique($selection));
+        sort($selection);
+        $text = implode(', ', $selection);
+        if ($text === $this->ReadPropertyString('CategoryFilter')) {
+            $this->Update();
+            return;
+        }
+        IPS_SetProperty($this->InstanceID, 'CategoryFilter', $text);
+        IPS_ApplyChanges($this->InstanceID);
     }
 
     /** Category numbers shown by this overview (empty = all). */
@@ -190,9 +220,21 @@ class MessageOverview extends IPSModuleStrict
             return $this->ComposeView([], true);
         }
         $filter = $this->CategoryFilter();
+        $allCats = [];
         foreach ($this->ConfiguredLists() as $listID) {
             $data = json_decode(MZ_GetDisplayData($listID), true);
             if (is_array($data)) {
+                // all categories of the lists with their message count (for the selection in the tile)
+                foreach ($data['cats'] as $cat) {
+                    if (!isset($allCats[$cat['c']])) {
+                        $allCats[$cat['c']] = ['c' => $cat['c'], 'name' => $cat['name'], 'col' => $cat['col'], 'n' => 0];
+                    }
+                }
+                foreach ($data['msgs'] as $m) {
+                    if (isset($allCats[$m['c']])) {
+                        $allCats[$m['c']]['n']++;
+                    }
+                }
                 if (count($filter) > 0) {
                     $data['msgs'] = array_values(array_filter($data['msgs'], static function (array $m) use ($filter): bool
                     {
@@ -223,6 +265,14 @@ class MessageOverview extends IPSModuleStrict
                 $lists[] = $data;
             }
         }
-        return $this->ComposeView($lists, true);
+        ksort($allCats);
+        $view = $this->ComposeView($lists, true);
+        $view['allcats'] = array_values($allCats);
+        $view['catsel'] = $filter;
+        $view['L']['cats'] = $this->Translate('Categories shown');
+        $view['L']['allcats'] = $this->Translate('All');
+        $view['L']['catshow'] = $this->Translate('Show this category');
+        $view['L']['cathide'] = $this->Translate('Hide this category');
+        return $view;
     }
 }

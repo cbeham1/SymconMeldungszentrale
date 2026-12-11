@@ -106,7 +106,7 @@ The actions offer a test message and "delete all messages".
 | Setting | Meaning | Default |
 |---|---|---|
 | View | **Messages** or **Delete per list** (delete tile) | Messages |
-| Show only these categories | e.g. `1` or `1, 4`; empty = all. "Delete all" then only affects these categories | empty |
+| Show only these categories | e.g. `1` or `1, 4`; empty = all. "Delete all" then only affects these categories. Can also be selected in the tile via the gear button | empty |
 | At most this many messages per list | the newest; 0 = all. The group header then shows e.g. "2 / 8" | 0 |
 | Group by list | otherwise mixed by time | on |
 | Show list name with each message | without grouping | on |
@@ -161,7 +161,9 @@ until someone presses OK).
 - **OK** per message: delete the message (only messages the script added as confirmable).
 - Click a **category chip**: show only this category; **✕** in the chip: delete all messages of this category.
 - **Clear** (overview/delete tile): delete all messages of one list; **Delete all**: all lists of the tile.
-- **Gear button**: display duration per list.
+- **Gear button**: display duration per list; in the message overview also the **categories shown** (chips on/off,
+  "All" = no restriction; at least one stays selected). The selection is stored in the instance
+  ("Show only these categories") and applies to all devices.
 - Deleting several messages needs a second click ("Sure?") if configured.
 - Messages without OK button (`$Removable = false`) are only removed by the script or by expiry.
 
@@ -221,6 +223,7 @@ and delete buttons call an own WebHook per instance (`/hook/messagecenter-<ID>`,
 
 - **1.0** – first release: message list, message overview (including delete tile), uniform message structure,
   categories, display duration, compact design, switching assistant, legacy WebFront.
+- **1.2** – message overview: categories shown can be selected in the tile via the gear button.
 
 ## Donation
 

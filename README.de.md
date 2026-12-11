@@ -111,7 +111,7 @@ Unter „Aktionen“ gibt es eine Testmeldung und „Alle Meldungen löschen“.
 | Einstellung | Bedeutung | Standard |
 |---|---|---|
 | Ansicht | **Meldungen** oder **Löschen je Liste** (Lösch-Kachel) | Meldungen |
-| Nur diese Kategorien anzeigen | z. B. `1` oder `1, 4`; leer = alle. „Alle löschen“ wirkt dann nur auf diese Kategorien | leer |
+| Nur diese Kategorien anzeigen | z. B. `1` oder `1, 4`; leer = alle. „Alle löschen“ wirkt dann nur auf diese Kategorien. Auch in der Kachel über das Zahnrad wählbar | leer |
 | Höchstens so viele Meldungen je Liste | die neuesten; 0 = alle. Der Gruppenkopf zeigt dann z. B. „2 / 8“ | 0 |
 | Nach Liste gruppieren | sonst gemischt nach Zeit | ein |
 | Listenname bei jeder Meldung | ohne Gruppierung | ein |
@@ -166,7 +166,9 @@ bis jemand OK drückt).
 - **OK** je Meldung: Meldung löschen (nur Meldungen, die das Skript als bestätigbar angelegt hat).
 - **Kategorie-Chip** anklicken: nur diese Kategorie anzeigen; **✕** im Chip: alle Meldungen dieser Kategorie löschen.
 - **Leeren** (Übersicht/Lösch-Kachel): alle Meldungen einer Liste löschen; **Alle löschen**: alle Listen der Kachel.
-- **Zahnrad**: Anzeigedauer je Liste.
+- **Zahnrad**: Anzeigedauer je Liste; in der Meldungsübersicht zusätzlich **angezeigte Kategorien** (Chips an/aus,
+  „Alle“ = keine Einschränkung; mindestens eine bleibt gewählt). Die Auswahl wird in der Instanz gespeichert
+  („Nur diese Kategorien anzeigen“) und gilt für alle Geräte.
 - Löschen mehrerer Meldungen braucht einen zweiten Klick („Sicher?“), sofern eingestellt.
 - Meldungen ohne OK-Knopf (`$Removable = false`) löscht nur das Skript oder der Ablauf.
 
@@ -227,6 +229,7 @@ Die OK- und Löschknöpfe darin rufen einen eigenen WebHook je Instanz auf (`/ho
 
 - **1.0** – erste Version: Meldungsliste, Meldungsübersicht (inkl. Lösch-Kachel), einheitlicher Meldungsaufbau,
   Kategorien, Anzeigedauer, kompakte Darstellung, Umstiegs-Assistent, altes WebFront.
+- **1.2** – Meldungsübersicht: angezeigte Kategorien in der Kachel über das Zahnrad wählbar.
 
 ## Spenden
 
