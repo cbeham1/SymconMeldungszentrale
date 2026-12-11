@@ -222,6 +222,12 @@ and delete buttons call an own WebHook per instance (`/hook/messagecenter-<ID>`,
 - **1.0** – first release: message list, message overview (including delete tile), uniform message structure,
   categories, display duration, compact design, switching assistant, legacy WebFront.
 
+## Donation
+
+If you like the module and want to say thanks, I'd be happy about a small donation – completely voluntary, with no claim to anything in return or to support.
+
+[☕ Donate via PayPal](https://www.paypal.com/donate/?business=cbeham%40engineeringplatform.at&currency_code=EUR)
+
 ## License
 
-MIT
+Free for private, non-commercial use: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (attribution, non-commercial, share alike). Commercial use only by arrangement with the author. Versions released before this change remain available under the MIT License.
