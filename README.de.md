@@ -170,6 +170,14 @@ bis jemand OK drückt).
 - Löschen mehrerer Meldungen braucht einen zweiten Klick („Sicher?“), sofern eingestellt.
 - Meldungen ohne OK-Knopf (`$Removable = false`) löscht nur das Skript oder der Ablauf.
 
+## Zusammenarbeit mit Infodurchsagen
+
+Das Modul **Infodurchsagen** (`at.castillobeham.infoannouncements`) schreibt jede geplante Sprachdurchsage auf Wunsch als
+Meldung in eine Meldungsliste: Titel = Name der Durchsage, Beschreibung = gesprochener Text (bei Auffälligem mit
+„– Auffällig: …“), Absender-ID = Durchsage-Instanz, Kategorie je Stufe (Info / Hinweis / auffällig, frei zuordenbar),
+Anzeigedauer einstellbar, mit OK-Knopf. Einrichtung: in der Zentrale von Infodurchsagen „Meldungseintrag schreiben“
+einschalten und diese Meldungsliste wählen – Details in der Doku von Infodurchsagen, Abschnitt 12.1.
+
 ## PHP-Befehle
 
 | Befehl | Beschreibung |

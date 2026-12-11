@@ -165,6 +165,13 @@ until someone presses OK).
 - Deleting several messages needs a second click ("Sure?") if configured.
 - Messages without OK button (`$Removable = false`) are only removed by the script or by expiry.
 
+## Working with Info Announcements
+
+The module **Info Announcements** (`at.castillobeham.infoannouncements`) can write every scheduled announcement as a
+message into a message list: title = name of the announcement, description = spoken text (with "– Notice: …" for
+alerts), sender ID = announcement instance, category per severity, adjustable display duration, OK button. Setup: switch
+on "Write message entry" in the gateway of Info Announcements and select this list (section 12.1 of its documentation).
+
 ## PHP functions
 
 | Function | Description |
