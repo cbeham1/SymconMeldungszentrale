@@ -52,7 +52,9 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mz-x1{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}
 /* uniform structure: title column; title + description wrap below each other if the tile is narrow */
 .mz-main{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:.15em .6em}
-.mz-ti{flex:0 1 13em;min-width:0;font-weight:700;overflow-wrap:anywhere}
+/* title column width: at least 13em, widened by fitTitles() to the longest title (max. half of the row) so titles stay on one line */
+.mz-ti{flex:0 1 var(--mz-tiw,13em);min-width:0;font-weight:700;overflow-wrap:anywhere}
+.mz-measure .mz-ti{flex:none;white-space:nowrap}
 .mz-l2{color:var(--sub);font-size:.92em;margin-top:.15em}
 .mz-tag{color:var(--sub);font-size:.85em;margin-left:.4em;white-space:nowrap}
 .mz-p{--k:var(--c);display:inline-block;font-weight:700;font-size:.92em;line-height:1.35;letter-spacing:.02em;white-space:normal;max-width:100%;overflow-wrap:anywhere;padding:0 .5em;margin:0 .15em;border-radius:5px;border:1px solid color-mix(in srgb,var(--k) 40%,transparent);background:color-mix(in srgb,var(--k) 30%,transparent);color:color-mix(in srgb,var(--k) 12%,var(--fg))}
@@ -355,6 +357,30 @@ function render() {
   }
   if (!visible.length) body.append(el('div', 'mz-none', D.L.none));
   root.append(body);
+  fitTitles();
+}
+
+// widen the title column to the longest title (single line), at most half of the message area
+function fitTitles() {
+  const root = document.getElementById('mzin');
+  const tis = root.querySelectorAll('.mz-ti');
+  root.style.removeProperty('--mz-tiw');
+  if (!tis.length) return;
+  root.classList.add('mz-measure');
+  let w = 0;
+  tis.forEach((t) => { w = Math.max(w, t.getBoundingClientRect().width); });
+  root.classList.remove('mz-measure');
+  const main = root.querySelector('.mz-main');
+  const base = parseFloat(getComputedStyle(tis[0]).fontSize) * 13;
+  if (!main || w <= base) return;
+  root.style.setProperty('--mz-tiw', Math.ceil(Math.min(w + 1, main.getBoundingClientRect().width * 0.5)) + 'px');
+}
+if (typeof ResizeObserver === 'function') {
+  let lastW = 0;
+  new ResizeObserver((e) => {
+    const w = Math.round(e[0].contentRect.width);
+    if (w !== lastW) { lastW = w; fitTitles(); }
+  }).observe(document.getElementById('mzv'));
 }
 
 function handleMessage(data) {
