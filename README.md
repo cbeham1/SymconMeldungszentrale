@@ -139,9 +139,9 @@ The script passes a category number; name and colour are defined in the list of 
 | −1 | Info | grey |
 | 0 | On/Off | green |
 | 1 | Error | red |
-| 2 | Warning | yellow |
+| 2 | Warning | lemon yellow (#FFE033) |
 | 3 | Automation | blue |
-| 4 | Alarm | orange |
+| 4 | Alarm | deep orange (#FF6D00) |
 
 Status fields `[…]` and OK button: `ON/EIN/AN/ACTIVE/OK` green, `OFF/AUS/INACTIVE` grey, everything else in the
 category colour. With **"keep (no display duration)"** a category is never deleted automatically (e.g. errors stay

@@ -144,9 +144,9 @@ Das Skript übergibt eine Kategorienummer; Name und Farbe stehen in der Liste de
 | −1 | Info | grau |
 | 0 | Ein/Aus | grün |
 | 1 | Fehler | rot |
-| 2 | Warnung | gelb |
+| 2 | Warnung | zitronengelb (#FFE033) |
 | 3 | Automatik | blau |
-| 4 | Alarm | orange |
+| 4 | Alarm | tieforange (#FF6D00) |
 
 Statusfelder `[…]` und OK-Knopf: `EIN/AN/ON/AKTIV/OK` grün, `AUS/OFF/INAKTIV` grau, alles andere in der Farbe der
 Kategorie. Mit **„Behalten (ohne Anzeigedauer)“** wird eine Kategorie nie automatisch gelöscht (z. B. Fehler bleiben,

@@ -20,9 +20,9 @@ trait MessageCenterCommon
             ['Category' => -1, 'Name' => 'Info', 'Color' => 0x9AA0A8],
             ['Category' => 0, 'Name' => 'On/Off', 'Color' => 0x74DBC5],
             ['Category' => 1, 'Name' => 'Error', 'Color' => 0xF35A2C],
-            ['Category' => 2, 'Name' => 'Warning', 'Color' => 0xFFC107],
+            ['Category' => 2, 'Name' => 'Warning', 'Color' => 0xFFE033],
             ['Category' => 3, 'Name' => 'Automation', 'Color' => 0x11A0F3],
-            ['Category' => 4, 'Name' => 'Alarm', 'Color' => 0xFF9800]
+            ['Category' => 4, 'Name' => 'Alarm', 'Color' => 0xFF6D00]
         ];
     }
 
