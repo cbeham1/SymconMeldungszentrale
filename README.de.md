@@ -65,6 +65,10 @@ Grund-Idee von Pitti (www.wilkware.de)
 
 ![Meldungsübersicht](docs/overview-errors.png)
 
+Meldungsübersicht mit geöffnetem Zahnrad: angezeigte Kategorien und Anzeigedauer (Beispieldaten, Farben ab 1.2.3)
+
+![Kategorien über das Zahnrad wählen](docs/overview-categories.png)
+
 **Lösch-Kachel** (Meldungsübersicht in der Ansicht „Löschen je Liste“):
 
 ![Lösch-Kachel](docs/delete-view.png)
@@ -231,6 +235,8 @@ Die OK- und Löschknöpfe darin rufen einen eigenen WebHook je Instanz auf (`/ho
   Kategorien, Anzeigedauer, kompakte Darstellung, Umstiegs-Assistent, altes WebFront.
 - **1.2** – Meldungsübersicht: angezeigte Kategorien in der Kachel über das Zahnrad wählbar.
 - **1.2.1** – Anzeigedauer zusätzlich 90 und 180 Tage.
+- **1.2.2** – Titelspalte passt sich dem längsten Titel an (einzeilig, höchstens halbe Zeilenbreite).
+- **1.2.3** – neue Standardfarben: Warnung zitronengelb, Alarm tieforange (besser unterscheidbar).
 
 ## Spenden
 

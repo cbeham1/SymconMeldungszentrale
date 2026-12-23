@@ -60,6 +60,10 @@ number per category of every list with delete buttons.
 
 ![Message overview](docs/overview-errors.png)
 
+Message overview with the gear opened: categories shown and display duration (example data, colors from 1.2.3)
+
+![Select categories via the gear button](docs/overview-categories.png)
+
 **Delete tile** (message overview in view "delete per list"):
 
 ![Delete tile](docs/delete-view.png)
@@ -225,6 +229,8 @@ and delete buttons call an own WebHook per instance (`/hook/messagecenter-<ID>`,
   categories, display duration, compact design, switching assistant, legacy WebFront.
 - **1.2** – message overview: categories shown can be selected in the tile via the gear button.
 - **1.2.1** – display duration additionally 90 and 180 days.
+- **1.2.2** – title column adapts to the longest title (single line, at most half of the row width).
+- **1.2.3** – new default colors: warning lemon yellow, alarm deep orange (easier to tell apart).
 
 ## Donation
 
