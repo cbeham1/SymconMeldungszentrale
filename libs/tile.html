@@ -90,6 +90,15 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .mzc.mzq .mz-meta{color:var(--sub)}
 .mzc.mzq .mz-s{width:2.8em}
 
+/* status field: center the capital letters by their real height, independent of the font (Roboto on Android sits higher than Segoe UI on Windows);
+   row dimensions in whole pixels, otherwise text and frame are rounded differently from row to row */
+@supports (text-box:trim-both cap alphabetic){
+  .mz-p,.mzc .mz-p{text-box:trim-both cap alphabetic;padding:round(.3em,1px) .5em;margin:-1px .15em}
+  .mz-row,.mzc .mz-row{padding-top:round(.38em,1px);padding-bottom:round(.38em,1px)}
+  .mz-l1,.mz-ti,.mz-meta{line-height:round(up,1.35em,1px)}
+  .mz-l2{line-height:round(1.3em,1px);margin-top:round(.15em,1px)}
+  .mzq .mz-meta{padding-top:round(.12em,1px)}
+}
 /* view "delete per list" */
 .mz-ctl{font-size:1.2em}
 .mz-crow{display:flex;align-items:center;flex-wrap:wrap;gap:.55em;padding:.75em .4em;border-bottom:1px solid var(--line)}
