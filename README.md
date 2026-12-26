@@ -231,6 +231,7 @@ and delete buttons call an own WebHook per instance (`/hook/messagecenter-<ID>`,
 - **1.2.1** – display duration additionally 90 and 180 days.
 - **1.2.2** – title column adapts to the longest title (single line, at most half of the row width).
 - **1.2.3** – new default colors: warning lemon yellow, alarm deep orange (easier to tell apart).
+- **1.2.4** – status fields: text vertically centered on every device (was slightly too high on Android tablets).
 
 ## Donation
 

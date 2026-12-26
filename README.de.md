@@ -237,6 +237,7 @@ Die OK- und Löschknöpfe darin rufen einen eigenen WebHook je Instanz auf (`/ho
 - **1.2.1** – Anzeigedauer zusätzlich 90 und 180 Tage.
 - **1.2.2** – Titelspalte passt sich dem längsten Titel an (einzeilig, höchstens halbe Zeilenbreite).
 - **1.2.3** – neue Standardfarben: Warnung zitronengelb, Alarm tieforange (besser unterscheidbar).
+- **1.2.4** – Statusfelder: Text auf allen Geräten mittig (saß auf Android-Tablets etwas zu hoch).
 
 ## Spenden
 
